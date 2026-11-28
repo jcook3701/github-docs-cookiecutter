@@ -1,6 +1,6 @@
 # Makefile for github-docs-cookiecutter
 #
-# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared Cook
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # This program is free software: you can redistribute it and/or modify
@@ -76,7 +76,7 @@ cc_or_std = $(if $(filter true,$(COOKIECUTTER_HOOKS)),$(1),$(2))
 # ⚙️ Build Settings
 # --------------------------------------------------
 PROJECT_NAME := "github-docs-cookiecutter"
-AUTHOR := "Jared Cook"
+AUTHOR := "Jared W. Cook"
 VERSION := 0.1.1
 RELEASE := v$(VERSION)
 # --------------------------------------------------
@@ -293,6 +293,7 @@ project-upgrade:
 	$(AT)echo "🍪 Upgrading project from initial cookiecutter template..."
 	$(AT)$(PROJECT_UPGRADE) --context-file ./docs/cookiecutter_input.json \
 		--upgrade-branch main \
+		--merge-now false --push-template-branch-changes false \
 		-e "cookiecutter.json" \
 		-e "$(COOKIE_DIR)"
 	$(AT)echo "✅ Finished project upgrade!"

@@ -15,6 +15,7 @@
 ### 🐛 Fixed
 
 - *(template)* Updates to template cookiecutter.json file.
+- *(linting)* Djlint fixes.
 
 ### ⚙️  Miscellaneous
 
