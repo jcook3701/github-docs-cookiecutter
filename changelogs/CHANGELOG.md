@@ -13,6 +13,7 @@
 - Complete multi-theme GitHub Pages generator
 - Standardize CLA, changelog automation, and Dependabot
 - Reconcile parent registry and expand documentation standards
+- Migrate repository configuration to cookscodeinc
 
 ### 🐛 Fixed
 
@@ -271,6 +272,9 @@ Feat 024
 - Merge pull request #70 from jcook3701/feat-025
 
 build(deps): consolidate Dependabot dependency updates
+- Merge pull request #72 from cookscodeinc/feat-026
+
+feat: migrate repository configuration to cookscodeinc
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

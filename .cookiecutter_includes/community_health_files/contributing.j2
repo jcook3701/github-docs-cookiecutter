@@ -112,6 +112,10 @@ I have read the {{ cookiecutter.project_slug }} CLA v2.0 and I hereby sign the C
 
 The signing comment and signature record are public. Review the [CLA Privacy Policy]({{ cookiecutter.repo_url }}/blob/{{ cookiecutter._default_branch | default("main") }}/cla/v2/privacy.md) before signing. If you need a corporate contributor agreement, contact the maintainers. This agreement is adapted from the [ASF Contributor Agreements](https://www.apache.org/licenses/contributor-agreements.html), not an agreement with the Apache Software Foundation.
 Project-controlled automation accounts act only on behalf of the Project. Their exemption from automated CLA signing does not exempt third-party contributors or confer independent rights under the CLA.
+
+Maintainers must provision the `cla-signatures` branch before accepting pull requests. Create it from the published default branch, preserving any existing signature files. Protect it against deletion and force-pushes without requiring pull requests or CI, so the CLA workflow can append signatures. Require pull requests, current branches, CI and CLA checks on the default and integration branches. Do not grant a general automation bypass.
+
+The CLA action checks up to 100 commits per pull request. Larger pull requests must be split, and every commit must have an associated GitHub author. If signing succeeds but the original check remains failed, a maintainer must rerun the original CLA workflow check.
 {% elif cookiecutter.contribution_model|lower == 'dco' %}
 ## Developer Certificate of Origin (DCO)
 

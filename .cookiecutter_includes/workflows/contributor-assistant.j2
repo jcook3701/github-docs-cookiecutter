@@ -38,6 +38,7 @@ on:
     types: [
       opened,
       closed,
+      reopened,
       synchronize
     ]
 
@@ -49,6 +50,10 @@ permissions:
   pull-requests: write
   issues: write
   statuses: write
+
+concurrency:
+  group: cla-signatures
+  cancel-in-progress: false
 
 jobs:
   CLAAssistant:
@@ -76,11 +81,35 @@ jobs:
             exit 1
           fi
 {% endif %}
+      - name: Validate contributor coverage
+        if: github.event.action != 'closed'
+        env:
+          GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
+          PR_NUMBER: {% raw %}${{ github.event.pull_request.number || github.event.issue.number }}{% endraw +%}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          count=$(gh api "$endpoint" --jq .commits)
+          if [[ ! "$count" =~ ^[1-9][0-9]*$ ]] || (( count > 100 )); then
+            echo "CLA verification requires a pull request with 1 to 100 commits." >&2
+            exit 1
+          fi
+          commits=$(gh api "$endpoint/commits" -f per_page=100 --method GET)
+          if ! jq -e --argjson count "$count" \
+            'type == "array" and length == $count and
+            all(.[]; .author != null and
+            (.author.id | type == "number") and
+            (.author.login | type == "string" and length > 0))' \
+            <<< "$commits" >/dev/null; then
+            echo "Every commit must have an associated GitHub author; no contributor may be omitted." >&2
+            exit 1
+          fi
       - name: Initialize signature storage if missing
         if: github.event.action != 'closed'
         env:
           GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
-          SIGNATURE_BRANCH: "{{ cookiecutter._default_branch | default("main") }}"
+          SIGNATURE_BRANCH: "cla-signatures"
           SIGNATURE_PATH: "{{ model | lower }}/{{ "v2" if model == "CLA" else "v1" }}/signatures.json"
         run: |
           set -euo pipefail
@@ -102,7 +131,7 @@ jobs:
             gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent
           fi
       - name: "{{ cookiecutter.contribution_model | upper }} Assistant"
-        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        uses: contributor-license/cla-action@2e483ec09841118c52af4716e8875eb9832d1dd2 # v1.0.1
         env:
           GITHUB_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
         with:
@@ -115,7 +144,7 @@ jobs:
             {{ cookiecutter.github_io }}/manual/developer-resources/{{ model | lower }}
 {% endif %}
           # This branch must allow signature commits from GITHUB_TOKEN.
-          branch: "{{ cookiecutter._default_branch | default("main") }}"
+          branch: "cla-signatures"
           # Exact account names only; do not exempt arbitrary usernames containing "bot".
           allowlist: "{{ cookiecutter.github_username }}{% if cookiecutter.github_org | default("") == "cookscodeinc" %},cookscodeinc-bot{% endif %},github-actions[bot],dependabot[bot]"
           custom-pr-sign-comment: "{{ signing_text }}"

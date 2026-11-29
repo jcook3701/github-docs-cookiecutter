@@ -472,7 +472,8 @@ def test_standalone_and_embedded_cla(cookies: Cookies) -> None:
     workflow = _load_yaml(standalone / ".github/workflows/cla.yml")
     steps = workflow["jobs"]["CLAAssistant"]["steps"]
     assert digest in steps[0]["run"]
-    assert steps[-1]["with"]["branch"] == "main"
+    assert steps[-1]["with"]["branch"] == "cla-signatures"
+    assert steps[2]["env"]["SIGNATURE_BRANCH"] == "cla-signatures"
     assert (standalone / "cla/v2/privacy.md").is_file()
     assert not (standalone / "cla/v2/signatures.json").exists()
     embedded = _bake(cookies, _is_sub_template=True, _default_branch="master")
