@@ -14,7 +14,7 @@ You can help github-docs-cookiecutter by helping others who use it and need supp
 ## Analyze Issues
 
 Analyzing issue reports can be a lot of effort. Any help is welcome!
-Go to [the GitHub issue tracker](https://github.com/jcook3701/github-docs-cookiecutter/issues?state=open) and find an open issue which needs additional work or a bugfix (e.g. issues labeled with "help wanted" or "bug").
+Go to [the GitHub issue tracker](https://github.com/cookscodeinc/github-docs-cookiecutter/issues?state=open) and find an open issue which needs additional work or a bugfix (e.g. issues labeled with "help wanted" or "bug").
 
 Additional work could include any further information, or a gist, or it might be a hint that helps understanding the issue. Maybe you can even find and [contribute](#contribute-code) a bugfix?
 
@@ -23,7 +23,7 @@ Additional work could include any further information, or a gist, or it might be
 If you find a bug - behavior of github-docs-cookiecutter code contradicting your expectation - you are welcome to report it.
 We can only handle well-reported, actual bugs, so please follow the guidelines below.
 
-Once you have familiarized with the guidelines, you can go to the [GitHub issue tracker for github-docs-cookiecutter](https://github.com/jcook3701/github-docs-cookiecutter/issues/new) to report the issue.
+Once you have familiarized with the guidelines, you can go to the [GitHub issue tracker for github-docs-cookiecutter](https://github.com/cookscodeinc/github-docs-cookiecutter/issues/new) to report the issue.
 
 ### Quick Checklist for Bug Reports
 
@@ -75,19 +75,19 @@ Bug report analysis support is very welcome! (e.g. pre-analysis or proposing sol
 You are welcome to contribute code to github-docs-cookiecutter in order to fix bugs or to implement new features.
 
 There are three important things to know:
-1. You must be aware that you need to submit [CLA](https://jcook3701.github.io/github-docs-cookiecutter/manual/developer-resources/cla) in order for your contribution to be accepted. This is common practice in all major Open Source projects.
+1. You must be aware that you need to submit [CLA](https://cookscodeinc.github.io/github-docs-cookiecutter/manual/developer-resources/cla) in order for your contribution to be accepted. This is common practice in all major Open Source projects.
 2. There are **several requirements regarding code style, quality, and product standards** which need to be met (we also have to follow them). The respective section below gives more details on the coding guidelines.
 3. **Not all proposed contributions can be accepted**. Some features may e.g. just fit a third-party add-on better. The code must fit the overall direction of github-docs-cookiecutter and really improve it. The more effort you invest, the better you should clarify in advance whether the contribution fits: the best way would be to just open an issue to discuss the feature you plan to implement (make it clear you intend to contribute).
 
 ## Contributor License Agreement (CLA)
 
-Contributors must read and accept the [CLA V2.0](https://github.com/jcook3701/github-docs-cookiecutter/blob/master/cla/v2/agreement.md) before merge. When prompted by CLA Assistant, post this exact comment on the pull request:
+Contributors must read and accept the [CLA V2.0](https://github.com/cookscodeinc/github-docs-cookiecutter/blob/main/cla/v2/agreement.md) before merge. When prompted by CLA Assistant, post this exact comment on the pull request:
 
 ```text
 I have read the github-docs-cookiecutter CLA v2.0 and I hereby sign the CLA
 ```
 
-The signing comment and signature record are public. Review the [CLA Privacy Policy](https://jcook3701.github.io/github-docs-cookiecutter/manual/developer-resources/cla-privacy-policy) before signing. Contact the maintainers if a corporate contributor agreement is needed.
+The signing comment and signature record are public. Review the [CLA Privacy Policy](https://cookscodeinc.github.io/github-docs-cookiecutter/manual/developer-resources/cla-privacy-policy) before signing. Contact the maintainers if a corporate contributor agreement is needed.
 
 Project-controlled automation accounts act only on behalf of the Project. Their exemption from automated CLA signing does not exempt third-party contributors or confer independent rights under the CLA.
 

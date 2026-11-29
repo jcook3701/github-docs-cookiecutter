@@ -10,12 +10,13 @@ description: "Github docs cookiecutter template generation."
 remote_theme: "just-the-docs/just-the-docs@v0.12.0"
 ga_tracking: "G-C7PWLWSHB9"
 
-repo_url: "https://github.com/jcook3701/github-docs-cookiecutter"
-repo_blob: "https://github.com/jcook3701/github-docs-cookiecutter/blob/master"
-github_io_url: "https://jcook3701.github.io/github-docs-cookiecutter"
-repository: "jcook3701/github-docs-cookiecutter"
+repo_url: "https://github.com/cookscodeinc/github-docs-cookiecutter"
+repo_blob: "https://github.com/cookscodeinc/github-docs-cookiecutter/blob/main"
+github_io_url: "https://cookscodeinc.github.io/github-docs-cookiecutter"
+repository: "cookscodeinc/github-docs-cookiecutter"
 
 # Specifies the site's subpath for correct URL generation
+url: "https://cookscodeinc.github.io"
 baseurl: "/github-docs-cookiecutter"
 
 collections:
@@ -88,7 +89,7 @@ heading_anchors: true
 # Aux links for the upper right navigation
 aux_links:
   "github-docs-cookiecutter on GitHub":
-    - "//github.com/jcook3701/github-docs-cookiecutter"
+    - "//github.com/cookscodeinc/github-docs-cookiecutter"
 
 # Makes Aux links open in a new tab. Default is false
 aux_links_new_tab: false
@@ -104,7 +105,7 @@ back_to_top_text: "Back to top"
 
 footer_content: >-
   Copyright (c) 2025-2026, Jared W. Cook. Distributed by an
-  <a href="https://github.com/jcook3701/github-docs-cookiecutter/blob/master/LICENSE.md">
+  <a href="https://github.com/cookscodeinc/github-docs-cookiecutter/blob/main/LICENSE.md">
       AGPL-3.0-or-later license.
   </a>
   <a href=""></a>
@@ -121,11 +122,11 @@ gh_edit_link: true
 gh_edit_link_text: "Edit this page on GitHub"
 # the github URL for your repo
 gh_edit_repository: >-
-  https://github.com/jcook3701/github-docs-cookiecutter
+  https://github.com/cookscodeinc/github-docs-cookiecutter
 # the branch that your docs is served from
-gh_edit_branch: "master"
+gh_edit_branch: "main"
 # the source that your files originate from
-gh_edit_source: docs
+gh_edit_source: docs/jekyll
 # "tree" or "edit" if you want the user to jump into the editor immediately
 gh_edit_view_mode: "tree"
 

@@ -118,8 +118,8 @@ README_FILE := $(PROJECT_ROOT)/README.md
 # --------------------------------------------------
 # 🔗 Urls
 # --------------------------------------------------
-REPO_URL := https://github.com/jcook3701/github-docs-cookiecutter
-GITHUB_IO_URL := https://jcook3701.github.io/github-docs-cookiecutter
+REPO_URL := https://github.com/cookscodeinc/github-docs-cookiecutter
+GITHUB_IO_URL := https://cookscodeinc.github.io/github-docs-cookiecutter
 # --------------------------------------------------
 # 🐍 Python Settings
 # --------------------------------------------------
@@ -435,12 +435,12 @@ venv-create: ## Creation of virtual environments for Python package isolation.
 
 git-init: ## Distributed version control system for tracking changes in source code.
 	$(AT)echo "Running 📁 Initializing new Git repository..."
-	$(AT)if [ ! -e .git ]; then $(GIT) init -b master && $(GIT) add --all && $(GIT) commit -m 'chore(init): initial commit'; fi
+	$(AT)if [ ! -e .git ]; then $(GIT) init -b main && $(GIT) add --all && $(GIT) commit -m 'chore(init): initial commit'; fi
 	$(AT)echo "✅ Repository initialized!"
 
 git-remote: ## Distributed version control system for tracking changes in source code.
 	$(AT)echo "Running 🌐 Adding remote origin..."
-	$(AT)$(GIT) remote add origin https://github.com/jcook3701/github-docs-cookiecutter.git
+	$(AT)$(GIT) remote add origin https://github.com/cookscodeinc/github-docs-cookiecutter.git
 	$(AT)echo "✅ Remote added!"
 
 github-auth: ## GitHub’s official command line tool for repository and release management.

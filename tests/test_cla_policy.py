@@ -27,7 +27,9 @@ def test_agreement_matches_workflow() -> None:
     steps = workflow["jobs"]["CLAAssistant"]["steps"]
     assert digest in steps[0]["run"]
     assert steps[-1]["with"]["path-to-signatures"] == "cla/v2/signatures.json"
-    assert steps[-1]["with"]["path-to-document"].endswith("/master/cla/v2/agreement.md")
+    assert steps[-1]["with"]["path-to-document"].endswith(
+        "/${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
+    )
     assert steps[-1]["with"]["custom-pr-sign-comment"] == PHRASE
     assert PHRASE in document
     assert PHRASE in (ROOT / ".github/CONTRIBUTING.md").read_text()
@@ -85,6 +87,7 @@ esac
         "CREATED": str(tmp_path / "created"),
         "GITHUB_REPOSITORY": "example/example",
         "SIGNATURE_BRANCH": "main",
+        "AGREEMENT_BRANCH": "main",
         "SIGNATURE_PATH": "cla/v2/signatures.json",
     }
     result = subprocess.run(
