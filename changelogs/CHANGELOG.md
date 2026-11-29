@@ -21,6 +21,7 @@
 - *(linting)* Djlint fixes.
 - *(ci)* Render documentation once during lint checks
 - Preserve branch protections with dedicated CLA storage
+- Complete CLA regression test type annotations
 
 ### ⚙️  Miscellaneous
 
@@ -276,6 +277,9 @@ build(deps): consolidate Dependabot dependency updates
 - Merge pull request #72 from cookscodeinc/feat-026
 
 feat: migrate repository configuration to cookscodeinc
+- Merge pull request #74 from cookscodeinc/feat-027
+
+Preserve branch protections with dedicated CLA storage
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed
