@@ -3,6 +3,7 @@
 """Verify the parent CLA version and fail-closed signature initialization."""
 
 import hashlib
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -86,7 +87,7 @@ esac
         "CALLS": str(calls),
         "CREATED": str(tmp_path / "created"),
         "GITHUB_REPOSITORY": "example/example",
-        "SIGNATURE_BRANCH": "main",
+        "SIGNATURE_BRANCH": "cla-signatures",
         "AGREEMENT_BRANCH": "main",
         "SIGNATURE_PATH": "cla/v2/signatures.json",
     }
@@ -97,7 +98,7 @@ esac
             'gh() { bash "$MOCK_GH" "$@"; }\n'
             + steps[0]["run"]
             + "\n"
-            + steps[1]["run"],
+            + steps[2]["run"],
         ],
         env=env,
         capture_output=True,
@@ -109,3 +110,41 @@ esac
     assert ("--method PUT" in log) == (case in {"missing", "race"})
     assert ("signatures.json" in log) == (case not in {"unpublished", "wrong-version"})
     assert "cla/v1/" not in log
+
+
+@pytest.mark.parametrize(
+    ("count", "authors", "expected"),
+    [
+        ("1", [{"author": {"id": 123, "login": "contributor"}}], True),
+        ("101", [], False),
+        ("0", [], False),
+        ("2", [{"author": {"id": 123, "login": "contributor"}}], False),
+        ("1", [{"author": None}], False),
+        ("1", [{"author": {"id": 123, "login": ""}}], False),
+    ],
+)
+def test_contributor_coverage(
+    count: str, authors: list[dict[str, object]], expected: bool, tmp_path: Path
+) -> None:
+    """Reject incomplete contributor coverage before recording signatures."""
+    workflow = yaml.safe_load(WORKFLOW.read_text())
+    guard = workflow["jobs"]["CLAAssistant"]["steps"][1]["run"]
+    fake = tmp_path / "gh"
+    fake.write_text(
+        "#!/bin/bash\n"
+        'if [[ "$*" == *"/commits"* ]]; then printf "%s\\n" "$AUTHORS"; '
+        'else printf "%s\\n" "$COUNT"; fi\n'
+    )
+    fake.chmod(0o700)
+    env = {
+        **os.environ,
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "GITHUB_REPOSITORY": "example/example",
+        "PR_NUMBER": "123",
+        "COUNT": count,
+        "AUTHORS": json.dumps(authors),
+    }
+    result = subprocess.run(
+        ["bash", "-c", guard], env=env, capture_output=True, text=True, check=False
+    )
+    assert (result.returncode == 0) is expected
