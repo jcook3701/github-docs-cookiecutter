@@ -1,0 +1,34 @@
+# Starter project
+
+The selected project type is **{{ cookiecutter.template_type }}**. The generated Makefile uses the shared registry; run `make help` to see enabled commands. Toolchain flags set to `null` select the matching core tools automatically, while explicit `false` disables their registry commands. Install the toolchains needed by the project separately.
+
+{% set commands = {
+    "python": ["make python-install", "make pytest-run", "make build"],
+    "c/c++": ["cmake -S . -B build", "cmake --build build", "ctest --test-dir build --output-on-failure"],
+    "typescript": ["make npm-install", "make npm-build", "make npm-test"],
+    "ruby": ["bundle install", "bundle exec rake -T", "bundle exec rspec"],
+    "rust": ["cargo build --release", "cargo test"],
+    "ansible": ["make python-install", "make galaxy-build"],
+    "ros2": ["source /opt/ros/<distro>/setup.bash", "colcon build --symlink-install", "colcon test --return-code-on-test-failure"],
+    "documentation": ["make help"],
+    "cookiecutter": ["make python-install", "make pytest-run"]
+} %}
+## Build and test
+
+```bash
+{% for command in commands[cookiecutter.template_type] %}
+{{ command }}
+{% endfor %}
+```
+
+{% if cookiecutter.template_type == "ansible" %}
+The starter collection namespace and name are `{{ starter_namespace }}.{{ starter_package }}`. They are normalized to Galaxy-compatible identifiers; review `galaxy.yml` before publication.
+{% endif %}
+{% if cookiecutter.template_type == "ros2" %}
+Choose an installed ROS 2 distribution and source its environment. The starter uses an ament CMake package with an executable and a GoogleTest test.
+{% endif %}
+{% if cookiecutter.__tools.docker or cookiecutter.__tools.podman %}
+The optional Dockerfile is a non-root smoke-test image. Adapt it to the application before deployment. Build and run explicitly using your selected container engine.
+{% endif %}
+
+This starter does not publish packages, push images, deploy infrastructure, or install runtimes automatically. Additional optional tools may require their own application-specific configuration.

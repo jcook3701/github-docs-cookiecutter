@@ -1,0 +1,20 @@
+---
+namespace: {{ starter_namespace | literal }}
+name: {{ starter_package | literal }}
+version: {{ cookiecutter.version | literal }}
+readme: "README.md"
+authors:
+  - {{ cookiecutter.author | literal }}
+description: {{ cookiecutter.description | literal }}
+license_file: "LICENSE.md"
+tags: []
+dependencies: {}
+repository: {{ cookiecutter.repo_url | literal }}
+documentation: {{ cookiecutter.github_io | literal }}
+issues: {{ (cookiecutter.repo_url ~ "/issues") | literal }}
+build_ignore:
+  - ".venv"
+  - ".git"
+  - ".pytest_cache"
+  - "dist"
+  - "*.tar.gz"

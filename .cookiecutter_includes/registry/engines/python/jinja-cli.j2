@@ -1,0 +1,92 @@
+{#
+# registry/engines/python/jinja-cli.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro syntax_command() -%}
+    {{- "$(PYTHON) -c 'from pathlib import Path; from cookiecutter.environment import StrictEnvironment; env = StrictEnvironment(context={\"cookiecutter\": {\"_extensions\": [\"jinja2.ext.do\", \"jinja2.ext.loopcontrols\", \"jinja2.ext.debug\"]}}); [env.parse(p.read_text(encoding=\"utf-8\")) for p in Path(\".\").rglob(\"*.j2\") if not any(part in (\".venv\", \".git\") for part in p.parts)]'" -}}
+{%- endmacro %}
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides the configuration dictionary for the Jinja2 CLI tool.
+        Maps strict template validation and rendering tests to the linting group.
+        Note: Marked as deprecated in favor of djlint for general linting.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: The tool configuration object including the group metadata.
+    #}
+    {%- set s = settings -%}
+    {%- set config = {
+        "id": "jinja",
+        "name": "Jinja2 CLI",
+        "icon": "🔍",
+        "group": groups.lint,
+        "command": "$(" ~ s.python_infra.activate.label ~ ") && jinja2",
+        "description": "CLI for rendering Jinja2 templates; used here for strict syntax validation.",
+        "modes": {
+            "lint-check": {
+                "aggregate_suffix": "check",
+                "args": "--strict " ~
+                        "--extension=cookiecutter.extensions.JsonifyExtension " ~
+                        "--extension=cookiecutter.extensions.RandomStringExtension " ~
+                        "--extension=cookiecutter.extensions.SlugifyExtension " ~
+                        "--extension=cookiecutter.extensions.TimeExtension " ~
+                        "--extension=cookiecutter.extensions.UUIDExtension",
+                "start_msg": "🔍 Running strict Jinja2 syntax validation...",
+                "end_msg": "✅ Finished linting check of jinja2 macro files with jinja2!"
+            }
+        },
+        "custom_shell": syntax_command()
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}
+
+
+{# #TODO: Deprecated beyond this point!!!! #}
+{% set python_cmd %}
+{# Deprecated for cookiecutter projects (USE: djlint) #}
+JINJA := $(ACTIVATE) && jinja2 --strict \
+	--extension=cookiecutter.extensions.JsonifyExtension \
+	--extension=cookiecutter.extensions.RandomStringExtension \
+	--extension=cookiecutter.extensions.SlugifyExtension \
+	--extension=cookiecutter.extensions.TimeExtension \
+	--extension=cookiecutter.extensions.UUIDExtension
+{% endset %}
+
+
+{% set shell_cmd %}
+{# Deprecated for cookiecutter projects (USE: djlint-lint-check) #}
+jinja2-lint-check:
+	$(AT)echo "🔍 jinja2 lint..."
+	$(AT)jq '{cookiecutter: .}' cookiecutter.json > /tmp/_cc_wrapped.json
+	$(AT)$(JINJA_FILE_LIST) | tr '\0' '\n'
+	$(AT)$(ACTIVATE) && $(JINJA_FILE_LIST) | \
+		while IFS= read -r -d '' f; do \
+			if file "$$f" | grep -q text; then \
+				echo "Checking $$f"; \
+				$(JINJA) "$$f" /tmp/_cc_wrapped.json || exit 1; \
+			fi; \
+		done
+	$(AT)echo "✅ Finished linting check of jinja2 macro files with jinja2!"
+{% endset %}

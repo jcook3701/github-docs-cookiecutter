@@ -1,0 +1,51 @@
+{#
+# makefile/envs/ros2/ament_lint_common.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides the configuration dictionary for the Ament Lint toolset.
+        Maps ROS 2 standard linting (cppcheck, flake8, etc.) to the global linting group.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: The tool configuration object including the group metadata.
+    #}
+    {%- set s = settings -%}
+    {%- set config = {
+        "id": "ament-lint",
+        "name": "Ament Lint",
+        "icon": "🛡️",
+        "group": groups.lint,
+        "command": "colcon test",
+        "description": "Run configured ament tests in a ROS 2 workspace via Colcon.",
+        "modes": {
+            "check": {
+                "args": "--event-handlers console_direct+ --return-code-on-test-failure",
+                "start_msg": "🔍 Running ROS 2 standard linters via ament_lint_common...",
+                "end_msg": "✅ ROS 2 linting checks complete!"
+            }
+        }
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}

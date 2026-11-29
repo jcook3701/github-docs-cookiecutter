@@ -1,0 +1,137 @@
+{# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
+SPDX-License-Identifier: AGPL-3.0-or-later #}
+{% import '.cookiecutter_includes/registry/engines/python/jinja-cli.j2' as jinja_cli with context %}
+{% macro actions(ns) %}
+{%- set targets = ns.active_tools | map(attribute="config") | map(attribute="id") | list %}
+{%- set is_generator = cookiecutter._is_template_generator | default(true) %}
+{%- set has_lint = ns.active_tools | map(attribute="config") | selectattr("group.id", "equalto", "lint") | selectattr("aggregate") | selectattr("aggregate_suffix", "equalto", "check") | list | length > 0 %}
+{%- set has_tests = ns.active_tools | map(attribute="config") | selectattr("group.id", "equalto", "test") | selectattr("aggregate") | selectattr("aggregate_suffix", "equalto", "run") | list | length > 0 %}
+# --------------------------------------------------
+# Compatibility targets (existing CI, hooks and project commands)
+# --------------------------------------------------
+.DEFAULT_GOAL := all
+.PHONY: all venv python-install pre-commit pre-release list-folders
+list-folders:
+	$(AT)printf "src: %s\nTests: %s\n" "$(SRC_DIR)" "$(TEST_DIR)"
+{% if "git-check" in targets %}
+.PHONY: git-dependency-check
+git-dependency-check: git-check
+{% endif %}
+{% if "github-check" in targets %}
+.PHONY: gh-dependency-check
+gh-dependency-check: github-check
+{% endif %}
+venv: venv-create
+pip-install: venv-create
+python-install: pip-install
+{% if "cookiecutter_project_upgrader-run" in targets %}
+.PHONY: project-upgrade
+project-upgrade: cookiecutter_project_upgrader-run
+{% endif %}
+{% if "deptry-check" in targets %}
+.PHONY: dependency-check
+dependency-check: deps-check
+{% endif %}
+{% if "pip-audit-run" in targets %}
+.PHONY: security
+security: security-check
+{% endif %}
+{% if "black-check" in targets %}
+.PHONY: black-formatter-check
+black-formatter-check: black-check
+.PHONY: black-formatter-fix
+black-formatter-fix: black-fix
+{% endif %}
+{% if "jinja-lint-check" in targets or is_generator %}
+.PHONY: jinja2-lint-check
+{% if "jinja-lint-check" in targets %}
+jinja2-lint-check: jinja-lint-check
+{% else %}
+jinja2-lint-check:
+	$(AT){{ jinja_cli.syntax_command() }}
+{% endif %}
+{% endif %}
+{% if "cookiecutter-render" in targets %}
+.PHONY: render-cookiecutter
+render-cookiecutter: cookiecutter-render
+lint-check: render-cookiecutter
+{% for target in ["tomllint-check", "yamllint-check"] if target in targets %}
+{{ target }}: render-cookiecutter
+{% endfor %}
+{% endif %}
+{% if "tomllint-check" in targets %}
+.PHONY: toml-lint-check
+toml-lint-check: tomllint-check
+{% endif %}
+{% if "yamllint-check" in targets %}
+.PHONY: yaml-lint-check
+yaml-lint-check: yamllint-check
+{% endif %}
+{% if "codespell-check" in targets %}
+.PHONY: spellcheck
+spellcheck: spelling-check
+{% endif %}
+{% if "mypy-check" in targets %}
+.PHONY: typecheck
+typecheck: typing-check
+{% endif %}
+{% if "pytest-run" in targets or (not is_generator and has_tests) %}
+.PHONY: test
+test: test-run
+{% endif %}
+{% if cookiecutter.add_github_docs and "nutrimatic-readme" in targets %}
+.PHONY: readme
+readme: nutrimatic-readme
+{% endif %}
+{% if "bumpversion-patch" in targets %}
+.PHONY: bump-version-patch
+bump-version-patch: bumpversion-patch
+{% endif %}
+{% if "git-cliff-full" in targets %}
+.PHONY: changelog
+changelog: git-cliff-full git-cliff-unreleased
+	$(AT)$(GIT) add "$(CHANGELOG_FILE)" "$(CHANGELOG_RELEASE_FILE)"
+{% endif %}
+{% if "git-tag" in targets and "git-push" in targets and "github-release" in targets %}
+.PHONY: git-release release
+git-release:
+	$(AT)$(MAKE) git-tag
+	$(AT)$(MAKE) git-push
+	$(AT)$(MAKE) github-release
+release:
+	$(AT)$(MAKE) git-release
+{% if "bumpversion-patch" in targets %}
+	$(AT)$(MAKE) bump-version-patch
+{% endif %}
+{% endif %}
+# Keep setup and checks sequential even when make is invoked with -j.
+all: python-install
+{% for target, enabled in [("lint-check", has_lint), ("typecheck", "mypy-check" in targets), ("spellcheck", "codespell-check" in targets), ("test", "pytest-run" in targets or (not is_generator and has_tests)), ("build-docs", "jekyll-build" in targets or cookiecutter.add_sphinx_docs)] %}
+{% if enabled %}
+	$(AT)$(MAKE) {{ target }}
+{% endif %}
+{% endfor %}
+pre-commit:
+{% for target, enabled in [("test", "pytest-run" in targets or (not is_generator and has_tests)), ("security", "pip-audit-run" in targets), ("dependency-check", "deptry-check" in targets), ("format-fix", "black-fix" in targets), ("lint-check", has_lint), ("spellcheck", "codespell-check" in targets), ("typecheck", "mypy-check" in targets)] %}
+{% if enabled %}
+	$(AT)$(MAKE) {{ target }}
+{% endif %}
+{% endfor %}
+{% if "build-package" in targets %}
+.PHONY: build
+build: build-package
+{% endif %}
+pre-release:
+	$(AT)$(MAKE) clean
+	$(AT)$(MAKE) python-install
+	$(AT)$(MAKE) pre-commit
+{% if "jekyll-build" in targets or cookiecutter.add_sphinx_docs %}
+	$(AT)$(MAKE) build-docs
+{% endif %}
+{% if "git-cliff-full" in targets %}
+	$(AT)$(MAKE) changelog
+{% endif %}
+{% if "build-package" in targets %}
+	$(AT)$(MAKE) build
+{% endif %}
+{% endmacro %}

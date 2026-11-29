@@ -1,0 +1,89 @@
+{#
+# registry/engines/rust/git-cliff.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides the configuration dictionary for the Git-cliff changelog generator.
+        Maps git history parsing to the global changelogs group.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: The tool configuration object including the group metadata.
+    #}
+    {%- set s = settings -%}
+    {%- set config = {
+        "id": "git-cliff",
+        "name": "Git-cliff",
+        "icon": "⛰️",
+        "group": groups.changelogs,
+        "command": "git-cliff",
+        "description": "A highly customizable changelog generator that follows Conventional Commits.",
+        "pre_cmd": "git fetch --tags",
+        "exclude": "--exclude-path '$(" ~ s.dirs.test.label ~ ")/*'",
+        "modes": {
+            "full": {
+                "args": "--output $(" ~ s.files.changelog.label ~ ")",
+                "start_msg": "📝 Generating full project changelog from git history...",
+                "end_msg": "✅ Full changelog generation complete!"
+            },
+            "unreleased": {
+                "args": "--unreleased --tag $(" ~ s.project.release.label ~ ") --output $(" ~ s.files.changelog_release.label ~ ")",
+                "start_msg": "📝 Updating changelog with unreleased changes for $(" ~ s.project.release.label ~ ")...",
+                "end_msg": "✅ Unreleased changes added to changelog!"
+            },
+            "preview": {
+                "args": "--unreleased --stdout",
+                "start_msg": "🔍 Previewing unreleased changes...",
+                "end_msg": "✅ Preview complete!"
+            },
+            "init": {
+                "args": "--init",
+                "start_msg": "⚙️ Initializing git-cliff configuration...",
+                "end_msg": "✅ git-cliff initialized!"
+            }
+        }
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}
+
+
+{# #TODO: Deprecated beyond this point!!!! #}
+{% set python_cmd %}
+GITCLIFF := git cliff
+GITCLIFF_CHANGELOG := $(GITCLIFF) --output $(CHANGELOG_FILE)
+GITCLIFF_CHANGELOG_RELEASE := $(GITCLIFF) --unreleased --tag $(RELEASE) --output $(CHANGELOG_RELEASE_FILE)
+{% endset %}
+
+
+{% set shell_cmd %}
+# Note: Run as part of pre-commit.  No manual run needed.
+changelog:
+	$(AT)echo "📜 $(PROJECT_NAME) Changelog Generation..."
+	$(AT)$(GITCLIFF_CHANGELOG)
+	$(AT)$(GITCLIFF_CHANGELOG_RELEASE)
+	$(AT)$(GIT) add $(CHANGELOG_FILE)
+	$(AT)$(GIT) add $(CHANGELOG_RELEASE_FILE)
+	$(AT)echo "✅ Finished Changelog Update!"
+{% endset %}

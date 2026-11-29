@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>{{ starter_package }}</name>
+  <version>{{ cookiecutter.version | e }}</version>
+  <description>{{ cookiecutter.description | e }}</description>
+  <maintainer email="{{ cookiecutter.email | e }}">{{ cookiecutter.author | e }}</maintainer>
+  <license>{{ cookiecutter.license | e }}</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

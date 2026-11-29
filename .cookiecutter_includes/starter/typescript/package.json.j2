@@ -1,0 +1,19 @@
+{
+  "name": {{ cookiecutter.project_slug | literal }},
+  "version": {{ cookiecutter.version | literal }},
+  "private": true,
+  "type": "module",
+  "license": {{ cookiecutter.license | literal }},
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "npm run build && node --test tests/starter.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"{% if cookiecutter.__typescript.vitest %},
+    "vitest": "^4.0.0"{% endif %}{% if cookiecutter.__typescript.eslint %},
+    "eslint": "^9.0.0",
+    "typescript-eslint": "^8.0.0"{% endif %}{% if cookiecutter.__typescript.prettier %},
+    "prettier": "^3.0.0"{% endif %}{% if cookiecutter.__typescript.typedoc %},
+    "typedoc": "^0.28.0"{% endif %}
+  }
+}

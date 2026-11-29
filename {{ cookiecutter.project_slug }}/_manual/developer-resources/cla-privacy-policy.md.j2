@@ -1,0 +1,19 @@
+{% import "vars/main.j2" as cfg with context %}
+{% from "macros/front-matter.j2" import page with context %}
+{{ page("CLA Privacy Policy", "Learn how contributor agreement data is handled.", cfg.theme.page_layout, nav_order=2, parent="Developer Resources") }}
+{% if cfg.values.contribution_model | upper == "CLA" %}
+## Contributor signature privacy
+
+Read the [repository's versioned CLA privacy policy]({{ cfg.values.repo_blob }}/cla/v2/privacy.md)
+for the authoritative description of the public electronic signature record.
+
+GitHub signing comments and signature records are public. Do not post
+private personal information or identity documents in issues or pull requests.
+Contact the maintainers privately about corporate signing authority or
+questions concerning the signature record.
+{% else %}
+## Contribution privacy
+
+This project uses DCO rather than a CLA. Public contribution and sign-off
+records may remain in repository history and third-party archives.
+{% endif %}
