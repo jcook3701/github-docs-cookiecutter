@@ -91,6 +91,16 @@ The signing comment and signature record are public. Review the [CLA Privacy Pol
 
 Project-controlled automation accounts act only on behalf of the Project. Their exemption from automated CLA signing does not exempt third-party contributors or confer independent rights under the CLA.
 
+Maintainers must provision and preserve the `cla-signatures` branch. Protect
+it against deletion and force-pushes without requiring pull requests or CI.
+Require pull requests, current branches, CI and CLA checks on `main` and
+`develop`. Do not grant a general automation bypass.
+
+The CLA action checks up to 100 commits per pull request. Split larger pull
+requests and ensure every commit has an associated GitHub author. If signing
+succeeds but the original check remains failed, a maintainer must rerun the
+original CLA workflow check.
+
 ### Contribution Content Guidelines
 
 These are some of the rules we try to follow:

@@ -25,7 +25,7 @@ the pull request number, comment ID, timestamp and repository ID. These
 records are used to verify contributor acceptance and maintain a record of
 the agreement version.
 
-Version 2 signatures are stored in the public repository at
+Version 2 signatures are stored on the public `cla-signatures` branch at
 `cla/v2/signatures.json`. Earlier signature records are retained separately.
 The records and signing comments may remain accessible in Git history,
 forks, archives and copies maintained by third parties.
