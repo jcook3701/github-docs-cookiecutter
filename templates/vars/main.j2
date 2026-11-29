@@ -343,22 +343,22 @@
 {# Dependencies and plugins are structured, versionable, and de-duplicated.  #}
 {# -------------------------------------------------------------------------- #}
 {% set core_gems = [
-  {'name': 'faraday', 'version': '~> 2.14'},
-  {'name': 'faraday-retry', 'version': '~> 2.3'},
+  {'name': 'faraday', 'version': '~> 2.14.3'},
+  {'name': 'faraday-retry', 'version': '~> 2.4'},
   {'name': 'bigdecimal', 'version': none},
-  {'name': 'csv', 'version': none},
+  {'name': 'csv', 'version': '~> 3.3.7'},
   {'name': 'logger', 'version': none},
   {'name': 'base64', 'version': none},
   {'name': 'webrick', 'version': none}
 ] %}
 {% set base_plugins = [
   {'name': 'jekyll-redirect-from', 'version': '~> 0.16'},
-  {'name': 'jekyll-seo-tag', 'version': '~> 2.8'},
+  {'name': 'jekyll-seo-tag', 'version': '~> 2.9'},
   {'name': 'jekyll-github-metadata', 'version': '~> 2.16'},
-  {'name': 'jekyll-include-cache', 'version': '~> 0.2'},
+  {'name': 'jekyll-include-cache', 'version': '~> 0.3'},
   {'name': 'jekyll-sitemap', 'version': '~> 1.4'}
 ] %}
-{% set remote_theme_plugin = {'name': 'jekyll-remote-theme', 'version': '~> 0.4'} %}
+{% set remote_theme_plugin = {'name': 'jekyll-remote-theme', 'version': '~> 0.6'} %}
 
 {% set runtime_gems = [] %}
 {% set runtime_gem_names = [] %}
@@ -403,3 +403,24 @@
   values.site_type, theme.get('home_layout', theme.page_layout)
 ) if selection_supported else 'default' %}
 {% set homepage_mode = theme.get('homepage_mode', 'content') if selection_supported else 'content' %}
+
+{# Shared contribution guide registry, selected by project type. #}
+{% set style_guides = {
+  "python": "Python", "typescript": "TypeScript", "yaml": "YAML",
+  "ansible": "Ansible", "cpp": "C/C++", "rust": "Rust", "ruby": "Ruby",
+  "ros2": "ROS2", "containers": "Docker / Podman", "jinja2": "Jinja2",
+  "makefile": "Makefile", "markdown": "Markdown", "git": "Git / GitHub"
+} %}
+{% set common_guides = ["yaml", "jinja2", "makefile", "markdown", "git"] %}
+{% set language_guides = {
+  "ansible": ["ansible", "python", "containers"],
+  "c/c++": ["cpp", "containers"],
+  "python": ["python", "containers"],
+  "typescript": ["typescript", "containers"],
+  "rust": ["rust", "containers"],
+  "ruby": ["ruby", "containers"],
+  "ros2": ["ros2", "cpp", "python", "containers"],
+  "documentation": ["ruby"],
+  "cookiecutter": style_guides.keys() | list
+} %}
+{% set selected_style_guides = (common_guides + language_guides.get(inputs.template_type, [])) | unique | list %}

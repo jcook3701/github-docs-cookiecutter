@@ -1,0 +1,93 @@
+{#
+# makefile/envs/ansible/ansible-galaxy.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides a multi-mode configuration for Ansible Galaxy operations.
+        Maps collection initialization, dependency management, and publishing.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: A tool configuration containing functional Ansible modes.
+    #}
+    {%- set config = {
+        "id": "ansible-galaxy",
+        "name": "Ansible Galaxy",
+        "icon": "🌌",
+        "group": groups.setup,
+        "command": "$(ACTIVATE) && ansible-galaxy",
+        "modes": {
+            "init": {
+                "id": "galaxy-init",
+                "name": "Ansible Galaxy Initialization",
+                "group": groups.vcs,
+                "command": "collection init",
+                "args": "\"$(GALAXY_COLLECTION)\"",
+                "custom_shell": "test -n \"$(GALAXY_COLLECTION)\" || { echo 'Set GALAXY_COLLECTION=namespace.name' >&2; exit 1; }; $(ANSIBLE_GALAXY) collection init \"$(GALAXY_COLLECTION)\"",
+                "description": "Initialize a new Ansible collection structure.",
+                "start_msg": "🌌 Initializing Ansible collection structure...",
+                "end_msg": "✅ Collection structure initialized!"
+            },
+            "install": {
+                "id": "galaxy-install",
+                "name": "Ansible Galaxy Install",
+                "group": groups.deps,
+                "command": "collection install",
+                "args": "-r requirements.yml",
+                "description": "Install dependent roles and collections.",
+                "start_msg": "📦 Installing Ansible dependencies from requirements.yml...",
+                "end_msg": "✅ Ansible dependencies installed!"
+            },
+            "build": {
+                "id": "galaxy-build",
+                "name": "Ansible Galaxy Build",
+                "group": groups.pkg,
+                "command": "collection build",
+                "args": "--force",
+                "description": "Build the collection artifact (tarball) for publishing.",
+                "start_msg": "🏗️ Building Ansible collection artifact...",
+                "end_msg": "✅ Collection build complete!"
+            },
+            "publish": {
+                "id": "galaxy-publish",
+                "name": "Ansible Galaxy Publish",
+                "group": groups.release,
+                "command": "collection publish",
+                "args": "\"$(GALAXY_ARTIFACT)\"",
+                "custom_shell": "test -f \"$(GALAXY_ARTIFACT)\" || { echo 'Set GALAXY_ARTIFACT to the collection archive' >&2; exit 1; }; $(ANSIBLE_GALAXY) collection publish \"$(GALAXY_ARTIFACT)\"",
+                "description": "Upload the collection to Ansible Galaxy.",
+                "start_msg": "🚢 Publishing collection to Ansible Galaxy...",
+                "end_msg": "✅ Publishing complete!"
+            }
+        },
+        "description": "Ansible Galaxy Toolset."
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}
+
+{#
+{% if cookiecutter.__python.ansible %}
+    {% set active_tools = active_tools + ansible.ansible_dev_stack %}
+{% endif %}
+#}

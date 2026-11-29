@@ -1,4 +1,5 @@
 {% import "vars/main.j2" as cfg with context %}
+{% import "macros/style-guides.j2" as guides with context %}
 {% from "macros/front-matter.j2" import page with context %}
 {{ page("Contribution Resources", "Find ways to contribute code, ideas, and reports.", cfg.theme.page_layout, nav_order=3, parent="Developer Resources") }}
 ## Contribute to {{ cfg.markdown.project_name }}
@@ -25,6 +26,4 @@ This page lists resources for developers who want to contribute to the {{ cfg.ma
 
 Our [style guides]({% raw %}{% link _manual/contribute/style-guides/index.md %}{% endraw %}) outline {{ cfg.markdown.project_name }} style for frontend, backend, documentation, and more, including best practices. Please read through them before you start editing or coding!
 
-* [Python style guide]({% raw %}{% link _manual/contribute/style-guides/python.md %}{% endraw %}).
-* [Typescript style guide]({% raw %}{% link _manual/contribute/style-guides/typescript.md %}{% endraw %}).
-* [YAML style guide]({% raw %}{% link _manual/contribute/style-guides/yaml.md %}{% endraw %}).
+{{ guides.links() }}

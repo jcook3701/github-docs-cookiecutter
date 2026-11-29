@@ -1,0 +1,70 @@
+{#
+# registry/utils.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro register_mode(ns, tool, mode, mode_id) -%}
+    {%- set parent_group = tool.group | default(ns.pkg_groups.info) -%}
+    {%- set group = mode.group | default(parent_group) -%}
+    {%- set parent_group = ns.pkg_groups[parent_group] if parent_group is string else parent_group -%}
+    {%- set group = ns.pkg_groups[group] if group is string else group -%}
+    {%- set target = mode.id | default(tool.id ~ "-" ~ mode_id if mode_id else tool.id) -%}
+    {%- set prefix = mode.command | default("") if mode_id else "" -%}
+    {%- set args = (prefix ~ " " ~ (mode.args | default(""))) | trim -%}
+    {%- set entry = {
+        "parent_id": tool.id,
+        "parent_group": parent_group,
+        "parent_description": tool.description,
+        "config": {
+            "id": target,
+            "name": mode.name | default(tool.name ~ (" (" ~ mode_id ~ ")" if mode_id else "")),
+            "group": group,
+            "command": tool.command,
+            "args": args,
+            "custom_shell": mode.custom_shell | default(tool.custom_shell | default("")),
+            "requires": mode.requires | default([]),
+            "aggregate": mode.aggregate | default(true),
+            "aggregate_suffix": mode.aggregate_suffix | default(mode_id),
+            "version_args": tool.version_args | default("--version"),
+            "start_msg": mode.start_msg | default(target),
+            "end_msg": mode.end_msg | default(target ~ " complete!"),
+            "description": mode.description | default(tool.description)
+        }
+    } -%}
+    {%- set existing = ns.active_tools | selectattr("config.id", "equalto", target) | list -%}
+    {%- if not existing -%}
+        {%- do ns.active_tools.append(entry) -%}
+    {%- elif existing[0] != entry -%}
+        {%- set error = {} -%}
+        {{ error["Duplicate registry target: " ~ target] }}
+    {%- endif -%}
+{%- endmacro %}
+
+{% macro register_tool(ns, tool_cfg) -%}
+    {%- if tool_cfg.modes is mapping -%}
+        {%- for mode_id, mode in tool_cfg.modes.items() -%}
+            {{- register_mode(ns, tool_cfg, mode, mode_id) -}}
+        {%- endfor -%}
+    {%- elif tool_cfg.modes is defined -%}
+        {%- for mode in tool_cfg.modes -%}
+            {{- register_mode(ns, tool_cfg, mode, mode.id) -}}
+        {%- endfor -%}
+    {%- else -%}
+        {{- register_mode(ns, tool_cfg, tool_cfg, "") -}}
+    {%- endif -%}
+{%- endmacro %}

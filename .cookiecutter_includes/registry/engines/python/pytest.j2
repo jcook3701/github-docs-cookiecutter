@@ -1,0 +1,66 @@
+{#
+# registry/engines/python/pytest.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides the configuration dictionary for the Pytest testing framework.
+        Maps Python unit and functional testing to the global testing group.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: The tool configuration object including the group metadata.
+    #}
+    {%- set s = settings -%}
+    {%- set config = {
+        "id": "pytest",
+        "name": "Pytest",
+        "icon": "🧪",
+        "group": groups.test,
+        "command": "$(" ~ s.python_infra.python.label ~ ") -m pytest",
+        "description": "A framework that makes it easy to write small, readable tests.",
+        "ci_safe": true,
+        "modes": {
+            "run": {
+                "args": "$(" ~ s.dirs.test.label ~ ")",
+                "start_msg": "🧪 Running Python tests with Pytest...",
+                "end_msg": "✅ Python tests complete!"
+            }
+        }
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}
+
+
+{# #TODO: Deprecated beyond this point!!!! #}
+{% set python_cmd %}
+PYTEST := $(PYTHON) -m pytest
+{% endset %}
+
+
+{% set shell_cmd %}
+test:
+	$(AT)echo "🧪 Running tests with pytest..."
+	$(AT)$(call run_ci_safe, $(PYTEST))
+	$(AT)echo "✅ Python tests complete!"
+{% endset %}

@@ -1,0 +1,32 @@
+{#
+# makefile/tools/containers/_config.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+
+{%- import '.cookiecutter_includes/registry/debug.j2' as debug with context -%}
+
+{%- set containers_command_map ={
+    "DOCKER":    cookiecutter.__tools.docker | default(false),
+    "PODMAN":    cookiecutter.__tools.podman | default(false)
+} -%}
+
+{%- set validate = debug.validate_features(containers_command_map, "docker/_config.j2") -%}
+{% if validate == "PASS" %}
+    {% set features = containers_command_map %}
+{% endif %}

@@ -81,10 +81,15 @@ There are three important things to know:
 
 ## Contributor License Agreement (CLA)
 
-Due to legal reasons, contributors will be asked to accept a [CLA](https://jcook3701.github.io/github-docs-cookiecutter/manual/developer-resources/cla) before they submit the first pull request to this project, this happens in an automated fashion during the submission process.  We use a derivative of the [ASF Contributor Agreements](https://www.apache.org/licenses/contributor-agreements.html) as can be found below.
+Contributors must read and accept the [CLA V2.0](https://github.com/jcook3701/github-docs-cookiecutter/blob/master/cla/v2/agreement.md) before merge. When prompted by CLA Assistant, post this exact comment on the pull request:
 
-* [ICLA](https://www.apache.org/licenses/icla.pdf)
-* [CCLA](https://www.apache.org/licenses/cla-corporate.pdf).
+```text
+I have read the github-docs-cookiecutter CLA v2.0 and I hereby sign the CLA
+```
+
+The signing comment and signature record are public. Review the [CLA Privacy Policy](https://jcook3701.github.io/github-docs-cookiecutter/manual/developer-resources/cla-privacy-policy) before signing. Contact the maintainers if a corporate contributor agreement is needed.
+
+Project-controlled automation accounts act only on behalf of the Project. Their exemption from automated CLA signing does not exempt third-party contributors or confer independent rights under the CLA.
 
 ### Contribution Content Guidelines
 

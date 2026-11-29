@@ -20,12 +20,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
 from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml  # type: ignore[import-untyped]
+import yaml
 from pytest_cookies.plugin import Cookies, Result
 
 JUST_THE_DOCS = "just-the-docs/just-the-docs@v0.11.0"
@@ -318,8 +319,8 @@ def test_liquid_and_deployment_workflow_are_preserved(cookies: Cookies) -> None:
     assert "${{ steps.pages.outputs.base_path }}" in workflow
     assert "run: make build" in workflow
     assert "JEKYLL_BUILD_ARGS" in workflow
-    assert "actions/configure-pages@v5" in workflow
-    assert "actions/upload-pages-artifact@v4" in workflow
+    assert "actions/configure-pages@v6" in workflow
+    assert "actions/upload-pages-artifact@v5" in workflow
     assert "actions/deploy-pages@v5" in workflow
     assert "$(JEKYLL_BUILD_ARGS)" in makefile
     dry_run = subprocess.run(
@@ -400,3 +401,101 @@ def test_rtd_theme_materializes_collection_navigation(cookies: Cookies) -> None:
     assert "site.resources" in navigation
     assert page["nav_order"] == 1
     assert (project_path / "THIRD_PARTY_NOTICES.md").is_file()
+
+
+@pytest.mark.parametrize(
+    ("kind", "required", "excluded"),
+    [
+        ("ansible", {"ansible", "python", "containers"}, {"rust", "typescript"}),
+        ("python", {"python", "containers"}, {"ansible", "ruby"}),
+        ("rust", {"rust", "containers"}, {"ansible", "typescript"}),
+        ("typescript", {"typescript", "containers"}, {"rust", "ansible"}),
+        ("c/c++", {"cpp", "containers"}, {"rust", "ansible"}),
+        ("ruby", {"ruby", "containers"}, {"rust", "cpp"}),
+        ("ros2", {"ros2", "cpp", "python"}, {"rust", "typescript"}),
+        ("documentation", {"ruby"}, {"ansible", "cpp"}),
+        (
+            "cookiecutter",
+            {
+                "python",
+                "typescript",
+                "ansible",
+                "cpp",
+                "rust",
+                "ruby",
+                "ros2",
+                "containers",
+            },
+            set(),
+        ),
+    ],
+)
+def test_style_guide_selection(
+    cookies: Cookies, kind: str, required: set[str], excluded: set[str]
+) -> None:
+    """Guide pages and all three link lists use the same selected set."""
+    root = _bake(cookies, template_type=kind)
+    folder = root / "_manual/contribute/style-guides"
+    names = {path.stem for path in folder.glob("*.md")} - {"index"}
+    assert required | {"yaml", "jinja2", "makefile", "markdown", "git"} <= names
+    assert names.isdisjoint(excluded)
+    for rel in (
+        "_manual/contribute/style-guides/index.md",
+        "_manual/contribute/index.md",
+        "_manual/developer-resources/contribute.md",
+    ):
+        content = (root / rel).read_text()
+        for name in names:
+            assert f"style-guides/{name}.md" in content
+        for name in excluded:
+            assert f"style-guides/{name}.md" not in content
+    if kind == "cookiecutter":
+        assert len(names) == 13
+        assert "{{ role_directory }}" in (folder / "ansible.md").read_text()
+        assert "{% raw %}" in (folder / "jinja2.md").read_text()
+
+
+def test_standalone_and_embedded_cla(cookies: Cookies) -> None:
+    """Standalone sites own their CLA; embedded sites link to their host."""
+
+    standalone = _bake(cookies, _is_sub_template=False, _default_branch="main")
+    agreement = (standalone / "cla/v2/agreement.md").read_bytes()
+    digest = hashlib.sha1(
+        f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
+    ).hexdigest()
+    workflow = _load_yaml(standalone / ".github/workflows/cla.yml")
+    steps = workflow["jobs"]["CLAAssistant"]["steps"]
+    assert digest in steps[0]["run"]
+    assert steps[-1]["with"]["branch"] == "main"
+    assert (standalone / "cla/v2/privacy.md").is_file()
+    assert not (standalone / "cla/v2/signatures.json").exists()
+    embedded = _bake(cookies, _is_sub_template=True, _default_branch="master")
+    assert not (embedded / "cla").exists()
+    assert not (embedded / ".github/workflows/cla.yml").exists()
+    page = (embedded / "_manual/developer-resources/cla.md").read_text()
+    assert "/blob/master/cla/v2/agreement.md" in page
+
+
+def test_non_ci_embedded_generation(
+    cookies: Cookies, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Normal embedded generation must not recurse or initialize user config."""
+    monkeypatch.delenv("CI", raising=False)
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    result = _bake(cookies, description='Example "quoted" description')
+    assert (result / "_config.yml").exists()
+    assert not (home / ".config/nutri-matic").exists()
+    assert not (result / "docs/jekyll").exists()
+
+
+def test_dco_standalone(cookies: Cookies) -> None:
+    """A DCO site does not initialize a CLA signature workflow."""
+    root = _bake(cookies, _is_sub_template=False, contribution_model="DCO")
+    assert not (root / "cla").exists()
+    assert not (root / ".github/workflows/cla.yml").exists()
+    assert (
+        "Developer Certificate of Origin"
+        in (root / "_manual/developer-resources/cla.md").read_text()
+    )

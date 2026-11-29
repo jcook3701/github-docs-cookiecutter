@@ -19,15 +19,9 @@
 import json
 import os
 import shutil
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
-
-from nutrimatic.core import make
-from nutrimatic.hooks.post_gen_logic import (
-    generate_docs_templates,
-    get_make_cmds,
-    rename_j2_templates,
-)
 
 MANIFEST_NAME = ".cookiecutter-site.json"
 RESOURCE_ROOTS = {
@@ -286,6 +280,21 @@ def _write_cname(project_root: Path, manifest: dict[str, object]) -> None:
     cname_path.write_text(f"{hostname}\n", encoding="utf-8")
 
 
+def _select_style_guides(project_root: Path, manifest: dict[str, object]) -> None:
+    """Keep selected guide files and their corresponding navigation links."""
+    selected = manifest.get("style_guides")
+    if not isinstance(selected, list) or not all(
+        isinstance(name, str) for name in selected
+    ):
+        raise ValueError("Invalid style-guide selection.")
+    directory = project_root / "_manual/contribute/style-guides"
+    available = {path.stem for path in directory.glob("*.md")} - {"index"}
+    if not set(selected).issubset(available):
+        raise ValueError("Selected style guide is missing.")
+    for name in available - set(selected):
+        (directory / f"{name}.md").unlink()
+
+
 def finalize_generated_project(project_root: Path) -> None:
     """Finalize supported resources and remove generation-only artifacts.
 
@@ -296,7 +305,9 @@ def finalize_generated_project(project_root: Path) -> None:
     _, site_type = _validate_selection(manifest)
     _materialize_resource_packs(project_root, manifest)
 
-    if site_type != "documentation":
+    if site_type == "documentation":
+        _select_style_guides(project_root, manifest)
+    else:
         _remove_generated_path(project_root / "_manual")
         _remove_generated_path(project_root / "_resources")
 
@@ -307,15 +318,34 @@ def finalize_generated_project(project_root: Path) -> None:
     _remove_generated_path(project_root / MANIFEST_NAME)
 
 
+def rename_j2_templates(project_root: Path) -> None:
+    """Remove only the final template suffix from generated site files."""
+    for path in sorted(project_root.rglob("*.j2"), reverse=True):
+        if not path.is_file() or path.is_symlink():
+            continue
+        target = path.with_suffix("")
+        if target.exists():
+            raise FileExistsError(f"Rendered template collides with {target}")
+        path.rename(target)
+
+
 def main() -> None:
     """Run Cookiecutter post-generation initialization."""
     # Rename rendered Jinja2 files and directories before other initialization.
     # This must also run in CI, even when documentation generation is skipped.
-    rename_j2_templates()
+    rename_j2_templates(Path.cwd())
 
     # Materialize the selected resource packs and remove staging artifacts for
     # both local and CI generation before optional initialization can return.
     finalize_generated_project(Path.cwd())
+
+    context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
+    source = Path(json.loads(r'''{{ template_source_path() | tojson }}'''))  # fmt: skip
+    sys.path.insert(0, str(source / ".cookiecutter_includes" / "hooks"))
+    if not context.get("_is_sub_template"):
+        from post_gen_logic.contribution import finalize_cla  # noqa: PLC0415
+
+        finalize_cla(context, Path.cwd())
 
     # Detect CI (e.g. GitHub Actions, GitLab CI, etc.)
     if os.getenv("CI"):
@@ -323,12 +353,11 @@ def main() -> None:
         return
     os.environ["COOKIECUTTER_HOOKS"] = "true"
 
-    # Access cookiecutter context safely
-    context = json.loads("""{{ cookiecutter | jsonify }}""")
-    generate_docs_templates(context)
-
     # Run make commands to get project seeded
-    make_cmds: list[str] = get_make_cmds(context)
+    from core.bash import make  # noqa: PLC0415
+    from post_gen_logic.make import get_make_cmds  # noqa: PLC0415
+
+    make_cmds = get_make_cmds(context)
 
     for cmd in make_cmds:
         make(cmd)

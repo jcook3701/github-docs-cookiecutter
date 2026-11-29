@@ -1,4 +1,5 @@
 {% import "vars/main.j2" as cfg with context %}
+{% import "macros/style-guides.j2" as guides with context %}
 {% from "macros/front-matter.j2" import page with context %}
 {{ page("Contribute", "Find the contribution workflow and project standards.", cfg.theme.page_layout, nav_order=4, has_children=true) }}
 ## Contribute to the {{ cfg.markdown.project_name }} project
@@ -13,6 +14,4 @@ These are some good resources to explore for developers:
 * [Merge a pull request]({% raw %}{% link _manual/contribute/merge-pull-request.md %}{% endraw %})
 
 Find [style guides]({% raw %}{% link _manual/contribute/style-guides/index.md %}{% endraw %}) for the {{ cfg.markdown.project_name }} software project:
-* [Python]({% raw %}{% link _manual/contribute/style-guides/python.md %}{% endraw %}) style guide.
-* [Typescript]({% raw %}{% link _manual/contribute/style-guides/typescript.md %}{% endraw %}) style guide.
-* [YAML]({% raw %}{% link _manual/contribute/style-guides/yaml.md %}{% endraw %}) style guide.
+{{ guides.links() }}

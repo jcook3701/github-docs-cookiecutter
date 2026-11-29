@@ -11,6 +11,7 @@
 - *(jinja2)* Jinja2 file replace test.
 - Complete multi-theme GitHub Pages generator
 - Complete multi-theme GitHub Pages generator
+- Standardize CLA, changelog automation, and Dependabot
 
 ### 🐛 Fixed
 

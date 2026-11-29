@@ -1,40 +1,19 @@
 {% import "vars/main.j2" as cfg with context %}
 {% from "macros/front-matter.j2" import page with context %}
 {{ page("CLA Privacy Policy", "Learn how contributor agreement data is handled.", cfg.theme.page_layout, nav_order=2, parent="Developer Resources") }}
-## {{ cfg.markdown.project_slug }} CLA Privacy Policy
+{% if cfg.values.contribution_model | upper == "CLA" %}
+## Contributor signature privacy
 
-## Collection and storage of personal data and the nature and purpose of their use
+Read the [repository's versioned CLA privacy policy]({{ cfg.values.repo_blob }}/cla/v2/privacy.md)
+for the authoritative description of the public electronic signature record.
 
-Most Project business is conducted publicly, and privacy of submitted information is not expected.
+GitHub signing comments and signature records are public. Do not post
+private personal information or identity documents in issues or pull requests.
+Contact the maintainers privately about corporate signing authority or
+questions concerning the signature record.
+{% else %}
+## Contribution privacy
 
-Specifically, information is exchanged via public email lists and public code repositories. Public code repositories use patch submission, pull requests, discussions, and bug reports. None of these tools keep submitted information private. They are publicly accessible and archived in multiple locations around the world, by the Project and third parties.
-
-Do not submit private personal information, such as a home address, personal
-phone number, identity document or private email address, through these public
-mechanisms.
-
-## Electronic CLA signatures
-
-{{ cfg.markdown.company or cfg.markdown.author }} uses CLA Assistant to record acceptance of the contributor
-agreement. When you sign on a pull request, the signing comment is public.
-The signature record can include your GitHub username and numeric account ID,
-the pull request number, comment ID, timestamp and repository ID. These
-records are used to verify contributor acceptance and maintain a record of
-the agreement version.
-
-Version 2 signatures are stored in the public repository at
-`cla/v2/signatures.json`. Earlier signature records are retained separately.
-The records and signing comments may remain accessible in Git history,
-forks, archives and copies maintained by third parties.
-
-The CLA workflow does not ask you to provide a legal name, home address,
-private email address or identity document in a public comment. If you need
-to discuss corporate signing authority or have questions about signature
-data, contact {{ cfg.markdown.company or cfg.markdown.author }} through the maintainers at
-[{{ cfg.markdown.email }}](mailto:{{ cfg.markdown.email }}).
-Do not post sensitive information in an issue or pull request.
-
-<!-- TODO: Think about creating a mailing list policy.
-
-For more information on email lists, please see [Mailing List Policy]()
--->
+This project uses DCO rather than a CLA. Public contribution and sign-off
+records may remain in repository history and third-party archives.
+{% endif %}

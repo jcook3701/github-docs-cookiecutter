@@ -69,7 +69,10 @@
     "cookiecutter",
     "python",
     "ros2",
-    "typescript"
+    "typescript",
+    "rust",
+    "ruby",
+    "documentation"
   ],
   "_default_branch": "master",
   "_is_sub_template": true,
@@ -79,7 +82,8 @@
   "_extensions": [
       "jinja2.ext.do",
       "jinja2.ext.loopcontrols",
-      "jinja2_time.TimeExtension"
+      "jinja2_time.TimeExtension",
+      "cookiecutter_template_source.TemplateSourceExtension"
   ],
   "_jinja2_env_vars": {
     "lstrip_blocks": true,

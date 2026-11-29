@@ -1,0 +1,33 @@
+{% import '.cookiecutter_includes/pyproject/project/optional-deps.j2' as optional_deps with context %}
+[build-system]
+requires = ["setuptools>=80.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = {{ cookiecutter.project_slug | literal }}
+version = {{ cookiecutter.version | literal }}
+description = {{ cookiecutter.description | literal }}
+authors = [{ name = {{ cookiecutter.author | literal }}, email = {{ cookiecutter.email | literal }} }]
+readme = "README.md"
+license = {{ cookiecutter.license | literal }}
+license-files = ["LICENSE.md"]
+requires-python = {{ (">=" ~ cookiecutter.python_version) | literal }}
+dependencies = [{% if cookiecutter.template_type == "cookiecutter" %}"cookiecutter>=2.6"{% endif %}]
+
+{{ optional_deps.create(cookiecutter.__python) }}
+
+{% if cookiecutter.template_type == "python" %}
+[tool.setuptools.packages.find]
+where = ["src"]
+{% else %}
+[tool.setuptools]
+packages = []
+{% endif %}
+
+{% if cookiecutter.template_type in ["python", "cookiecutter"] %}
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+{% if cookiecutter.template_type == "python" %}
+pythonpath = ["src"]
+{% endif %}
+{% endif %}

@@ -1,0 +1,9 @@
+"""Test that the starter template renders."""
+
+from pytest_cookies.plugin import Cookies
+
+
+def test_bake(cookies: Cookies) -> None:
+    result = cookies.bake(extra_context={"project_name": "example-project"})
+    assert result.exit_code == 0
+    assert (result.project_path / "README.md").is_file()
