@@ -124,7 +124,7 @@ esac
     ],
 )
 def test_contributor_coverage(
-    count: str, authors: list[dict], expected: bool, tmp_path: Path
+    count: str, authors: list[dict[str, object]], expected: bool, tmp_path: Path
 ) -> None:
     """Reject incomplete contributor coverage before recording signatures."""
     workflow = yaml.safe_load(WORKFLOW.read_text())

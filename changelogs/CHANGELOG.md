@@ -20,6 +20,7 @@
 - *(template)* Updates to template cookiecutter.json file.
 - *(linting)* Djlint fixes.
 - *(ci)* Render documentation once during lint checks
+- Preserve branch protections with dedicated CLA storage
 
 ### ⚙️  Miscellaneous
 
