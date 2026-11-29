@@ -37,19 +37,6 @@ jobs:
         run: |
           make python-install
 
-      - name: Render Cookiecutter Template
+      - name: Render and lint project
         run: |
-          make render-cookiecutter
-
-      - name: Lint Jinja templates
-        run: |
-          make djlint-lint-check
-      - name: Run Ruff Lint Check
-        run: |
-          make ruff-lint-check
-      - name: Run Toml Lint Check
-        run: |
-          make toml-lint-check
-      - name: Run YAML Lint Check
-        run: |
-          make yaml-lint-check
+          make lint-check jinja2-lint-check RENDERED_COOKIE_DIR="${RUNNER_TEMP}/cookiecutter-lint"

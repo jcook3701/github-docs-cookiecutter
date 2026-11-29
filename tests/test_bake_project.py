@@ -499,3 +499,25 @@ def test_dco_standalone(cookies: Cookies) -> None:
         "Developer Certificate of Origin"
         in (root / "_manual/developer-resources/cla.md").read_text()
     )
+
+
+def test_lint_targets_render_once(tmp_path: Path) -> None:
+    """The aggregate lint invocation renders once for both configuration checks."""
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [
+            "make",
+            "-n",
+            "lint-check",
+            "jinja2-lint-check",
+            "ACTIVATE=true",
+            f"RENDERED_COOKIE_DIR={tmp_path / 'render'}",
+        ],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert result.stdout.count("--no-input --output-dir") == 1
+    for command in ("djlint", "ruff", "tomllint", "yamllint", "StrictEnvironment"):
+        assert command in result.stdout

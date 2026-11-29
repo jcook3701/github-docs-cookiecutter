@@ -12,6 +12,7 @@
 - Complete multi-theme GitHub Pages generator
 - Complete multi-theme GitHub Pages generator
 - Standardize CLA, changelog automation, and Dependabot
+- Reconcile parent registry and expand documentation standards
 
 ### 🐛 Fixed
 
