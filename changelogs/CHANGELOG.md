@@ -267,6 +267,10 @@ feat(themes): added new themes to use. (#61)
 - Merge pull request #63 from jcook3701/feat-024
 
 Feat 024
+- *(deps)* Consolidate Dependabot dependency updates
+- Merge pull request #70 from jcook3701/feat-025
+
+build(deps): consolidate Dependabot dependency updates
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

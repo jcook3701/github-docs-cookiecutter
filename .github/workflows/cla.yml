@@ -51,10 +51,11 @@ jobs:
       - name: Verify versioned agreement is published
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AGREEMENT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
-            -f ref=master --jq .sha)
+            -f ref="$AGREEMENT_BRANCH" --jq .sha)
           if [[ "$actual" != "e89fcda3605ea78e5c027f152fcaae46415b8c53" ]]; then
             echo "CLA V2 agreement is not the reviewed version." >&2
             exit 1
@@ -63,7 +64,7 @@ jobs:
         if: github.event.action != 'closed'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SIGNATURE_BRANCH: "master"
+          SIGNATURE_BRANCH: ${{ github.event.repository.default_branch }}
           SIGNATURE_PATH: "cla/v2/signatures.json"
         run: |
           set -euo pipefail
@@ -92,9 +93,9 @@ jobs:
           # New agreement versions require separate signature records.
           path-to-signatures: "cla/v2/signatures.json"
           path-to-document: >-
-            https://github.com/jcook3701/github-docs-cookiecutter/blob/master/cla/v2/agreement.md
+            https://github.com/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}/cla/v2/agreement.md
           # This branch must allow signature commits from GITHUB_TOKEN.
-          branch: "master"
+          branch: ${{ github.event.repository.default_branch }}
           # Exact account names only; do not exempt arbitrary usernames containing "bot".
           allowlist: "jcook3701,cookscodeinc-bot,github-actions[bot],dependabot[bot]"
           custom-pr-sign-comment: "I have read the github-docs-cookiecutter CLA v2.0 and I hereby sign the CLA"

@@ -49,9 +49,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/jcook3701/github-docs-cookiecutter"
-Repository = "https://github.com/jcook3701/github-docs-cookiecutter"
-Documentation = "https://github.com/jcook3701/github-docs-cookiecutter/docs/jekyll"
+Homepage = "https://github.com/cookscodeinc/github-docs-cookiecutter"
+Repository = "https://github.com/cookscodeinc/github-docs-cookiecutter"
+Documentation = "https://github.com/cookscodeinc/github-docs-cookiecutter/docs/jekyll"
 
 [project.optional-dependencies]
 dev = [
