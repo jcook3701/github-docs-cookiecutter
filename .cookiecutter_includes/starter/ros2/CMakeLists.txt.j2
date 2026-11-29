@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.16)
+project({{ starter_package }})
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+
+add_executable(starter_node src/main.cpp)
+ament_target_dependencies(starter_node rclcpp)
+install(TARGETS starter_node DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+    find_package(ament_cmake_gtest REQUIRED)
+    ament_add_gtest(starter_test test/starter.cpp)
+endif()
+ament_package()

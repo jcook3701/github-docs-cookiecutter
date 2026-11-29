@@ -1,0 +1,9 @@
+# frozen_string_literal: true
+
+require_relative "../lib/starter"
+
+RSpec.describe Starter do
+  it "returns a greeting" do
+    expect(described_class.greeting).to eq("Hello, world!")
+  end
+end

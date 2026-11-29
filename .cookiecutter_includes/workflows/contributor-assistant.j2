@@ -1,2 +1,126 @@
+{#
+# contributor-assistant.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
 
 
+{% macro create() %}
+{% import '.cookiecutter_includes/license/__init__.j2' as license_macros with context %}
+{{- license_macros.license_header.create(
+  cookiecutter.license,
+  cookiecutter.copyright,
+  cookiecutter.project_slug,
+  file_name=cookiecutter.contribution_model|lower ~ '.yml',
+  comment_style='hash') -}}
+{% set model = cookiecutter.contribution_model | upper %}
+{% set signing_text = "I have read the " ~ cookiecutter.project_slug ~ " CLA v2.0 and I hereby sign the CLA" if model == "CLA" else "I have read the DCO Document and I hereby sign the DCO" %}
+---
+name: "{{ cookiecutter.contribution_model | upper }} Assistant"
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [
+      opened,
+      closed,
+      synchronize
+    ]
+
+# explicitly configure permissions, in case your GITHUB_TOKEN
+# workflow permissions are set to read-only in repository settings
+permissions:
+  actions: write
+  contents: write # this can be 'read' if the signatures are in remote repository
+  pull-requests: write
+  issues: write
+  statuses: write
+
+jobs:
+  CLAAssistant:
+    runs-on: ubuntu-latest
+    if: >-
+      (github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      (github.event.comment.body == 'recheck' ||
+      github.event.comment.body ==
+      '{{ signing_text }}')) ||
+      (github.event_name == 'pull_request_target' &&
+      (github.event.action != 'closed' || github.event.pull_request.merged == true))
+    steps:
+{% if model == "CLA" %}
+      - name: Verify versioned agreement is published
+        env:
+          GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
+          AGREEMENT_BRANCH: "{{ cookiecutter._default_branch | default("main") }}"
+        run: |
+          set -euo pipefail
+          actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
+            -f ref="$AGREEMENT_BRANCH" --jq .sha)
+          if [[ "$actual" != "CLA_AGREEMENT_BLOB_SHA" ]]; then
+            echo "CLA V2 agreement is not the reviewed version." >&2
+            exit 1
+          fi
+{% endif %}
+      - name: Initialize signature storage if missing
+        if: github.event.action != 'closed'
+        env:
+          GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
+          SIGNATURE_BRANCH: "{{ cookiecutter._default_branch | default("main") }}"
+          SIGNATURE_PATH: "{{ model | lower }}/{{ "v2" if model == "CLA" else "v1" }}/signatures.json"
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/contents/$SIGNATURE_PATH"
+          if result=$(gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent 2>&1); then
+            exit 0
+          fi
+          if [[ "$result" != *"HTTP 404"* ]]; then
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+          content=$(printf '%s\n' '{"signedContributors":[]}' | base64 -w 0)
+          # The absence of a file SHA ensures this request cannot overwrite a record.
+          if ! gh api --method PUT "$endpoint" \
+            -f branch="$SIGNATURE_BRANCH" \
+            -f message="chore: initialize contribution signature storage" \
+            -f content="$content" --silent; then
+            # Another run may have initialized storage in the meantime.
+            gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent
+          fi
+      - name: "{{ cookiecutter.contribution_model | upper }} Assistant"
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
+        with:
+          # New agreement versions require separate signature records.
+          path-to-signatures: "{{ model | lower }}/{{ "v2" if model == "CLA" else "v1" }}/signatures.json"
+          path-to-document: >-
+{% if model == "CLA" %}
+            {{ cookiecutter.repo_url }}/blob/{{ cookiecutter._default_branch | default("main") }}/cla/v2/agreement.md
+{% else %}
+            {{ cookiecutter.github_io }}/manual/developer-resources/{{ model | lower }}
+{% endif %}
+          # This branch must allow signature commits from GITHUB_TOKEN.
+          branch: "{{ cookiecutter._default_branch | default("main") }}"
+          # Exact account names only; do not exempt arbitrary usernames containing "bot".
+          allowlist: "{{ cookiecutter.github_username }}{% if cookiecutter.github_org | default("") == "cookscodeinc" %},cookscodeinc-bot{% endif %},github-actions[bot],dependabot[bot]"
+          custom-pr-sign-comment: "{{ signing_text }}"
+          create-file-commit-message: "chore({{ model }}): Create signature records."
+          signed-commit-message: "chore({{ model }}): $contributorName has signed the {{ model }}."
+          lock-pullrequest-aftermerge: true
+          use-dco-flag: {{ "true" if model == "DCO" else "false" }}
+{% endmacro %}

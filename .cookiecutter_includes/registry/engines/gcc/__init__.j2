@@ -1,0 +1,60 @@
+{#
+# registry/engines/gcc/__init__.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{%- import '.cookiecutter_includes/registry/utils.j2' as utils with context -%}
+{%- import '.cookiecutter_includes/registry/engines/gcc/cmake.j2' as tool_cmake with context -%}
+{%- import '.cookiecutter_includes/registry/engines/gcc/cppcheck.j2' as tool_cppcheck with context -%}
+{%- import '.cookiecutter_includes/registry/engines/gcc/clang-format.j2' as tool_clang_format with context -%}
+{%- import '.cookiecutter_includes/registry/engines/gcc/ctest.j2' as tool_ctest with context -%}
+{%- import '.cookiecutter_includes/registry/engines/gcc/gdb.j2' as tool_gdb with context -%}
+{%- import '.cookiecutter_includes/registry/engines/gcc/cpack.j2' as tool_cpack with context -%}
+
+{% macro get_active_tools(ns) -%}
+    {%- if ns.features.engines.gcc.CMAKE -%}
+        {%- set cfg = {} -%}
+        {%- do tool_cmake.get_config(ns.pkg_groups, ns.settings, cfg) -%}
+        {{- utils.register_tool(ns, cfg) -}}
+    {%- endif -%}
+    {%- if ns.features.engines.gcc.CPPCHECK -%}
+        {%- set cfg = {} -%}
+        {%- do tool_cppcheck.get_config(ns.pkg_groups, ns.settings, cfg) -%}
+        {{- utils.register_tool(ns, cfg) -}}
+    {%- endif -%}
+    {%- if ns.features.engines.gcc.CLANG_FORMAT -%}
+        {%- set cfg = {} -%}
+        {%- do tool_clang_format.get_config(ns.pkg_groups, ns.settings, cfg) -%}
+        {{- utils.register_tool(ns, cfg) -}}
+    {%- endif -%}
+    {%- if ns.features.engines.gcc.CTEST -%}
+        {%- set cfg = {} -%}
+        {%- do tool_ctest.get_config(ns.pkg_groups, ns.settings, cfg) -%}
+        {{- utils.register_tool(ns, cfg) -}}
+    {%- endif -%}
+    {%- if ns.features.engines.gcc.GDB -%}
+        {%- set cfg = {} -%}
+        {%- do tool_gdb.get_config(ns.pkg_groups, ns.settings, cfg) -%}
+        {{- utils.register_tool(ns, cfg) -}}
+    {%- endif -%}
+    {%- if ns.features.engines.gcc.CPACK -%}
+        {%- set cfg = {} -%}
+        {%- do tool_cpack.get_config(ns.pkg_groups, ns.settings, cfg) -%}
+        {{- utils.register_tool(ns, cfg) -}}
+    {%- endif -%}
+{%- endmacro %}

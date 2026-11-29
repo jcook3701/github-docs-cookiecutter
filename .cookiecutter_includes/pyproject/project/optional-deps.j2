@@ -1,0 +1,99 @@
+{#
+# pyproject/project/optional-deps.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro create(
+    config
+) %}
+    {#
+        Generates project.optional-dependencies, section of pyproject configuration file.
+
+        Args:
+            (str): .
+
+        Returns:
+            str: project.optional-dependencies, section of pyproject configuration file.
+    #}
+    {# Development Dependencies #}
+    {% set dev_deps = [] %}
+    {% if config.ansible %}
+        {% do dev_deps.append('"ansible>=12.0"') %}
+        {% do dev_deps.append('"ansible-core>=2.0"') %}
+        {% do dev_deps.append('"ansible-runner>=2.4"') %}
+        {% do dev_deps.append('"galaxy-importer>=0.4"') %}
+        {% do dev_deps.append('"antsibull-changelog>=0.34"') %}
+    {% endif %}
+    {% if (cookiecutter.__ansible | default({})).lint | default(false) %}
+        {% do dev_deps.append('"ansible-lint"') %}
+    {% endif %}
+    {% if (cookiecutter.__ansible | default({})).molecule | default(false) %}
+        {% do dev_deps.append('"molecule"') %}
+    {% endif %}
+    {% if (cookiecutter.__ansible | default({})).galaxy | default(false) and not config.ansible %}
+        {% do dev_deps.append('"ansible-core>=2.0"') %}
+    {% endif %}
+    {% if config.tox | default(false) %}{% do dev_deps.append('"tox"') %}{% endif %}
+    {% if config.twine | default(false) %}{% do dev_deps.append('"twine"') %}{% endif %}
+    {% if config.bandit %}{% do dev_deps.append('"bandit>=1.9"') %}{% endif %}
+    {% if config.black %}{% do dev_deps.append('"black>=25.11"') %}{% endif %}
+    {% if config.build %}{% do dev_deps.append('"build>=1.4"') %}{% endif %}
+
+    {% if config.bump_my_version %}{% do dev_deps.append('"bump-my-version>=1.2"') %}{% endif %}
+    {% if config.codespell %}{% do dev_deps.append('"codespell>=2.4"') %}{% endif %}
+    {% do dev_deps.append('"cookiecutter-project-upgrader>=1.3"') %}
+    {% do dev_deps.append('"coverage>=7.12"') %}
+    {% if config.deptry %}{% do dev_deps.append('"deptry>=0.24"') %}{% endif %}
+    {% if config.djlint %}{% do dev_deps.append('"djlint>=1.36"') %}{% endif %}
+    {% do dev_deps.append('"json-lint-tools>=0.1"') %}
+    {% if config.jinja2_cli %}{% do dev_deps.append('"jinja2-cli>=0.8"') %}{% endif %}
+    {% do dev_deps.append('"jinja2-time>=0.2"') %}
+    {% if config.mypy %}{% do dev_deps.append('"mypy==2.4.1"') %}{% endif %}
+    {% if config.nameisok %}{% do dev_deps.append('"nameisok>=0.1"') %}{% endif %}
+    {% if config.pip_audit %}{% do dev_deps.append('"pip-audit>=2.10"') %}{% endif %}
+    {% if config.pipdeptree %}{% do dev_deps.append('"pipdeptree>=2.30"') %}{% endif %}
+    {% if config.pre_commit %}{% do dev_deps.append('"pre-commit>=4.5"') %}{% endif %}
+    {% if config.pytest %}
+        {% do dev_deps.append('"pytest>=9.0"') %}
+        {% if config.ansible %}{% do dev_deps.append('"pytest-ansible>=1.3"') %}{% endif %}
+        {% do dev_deps.append('"pytest-cookies>=0.7"') %}
+        {% do dev_deps.append('"pytest-cov>=7.0"') %}
+        {% do dev_deps.append('"pytest-custom-exit-code>=0.3.0"') %}
+    {% endif %}
+    {% do dev_deps.append('"reuse>=6.2"') %}
+    {% if config.ruff %}{% do dev_deps.append('"ruff>=0.14.0"') %}{% endif %}
+    {% if config.tomllint %}{% do dev_deps.append('"tomllint>=0.3"') %}{% endif %}
+    {% if config.yamllint %}{% do dev_deps.append('"yamllint>=1.0"') %}{% endif %}
+    {# Document Dependencies #}
+    {% set doc_deps = [] %}
+    {% if config.ansible %}{% do doc_deps.append('"ansible-autodoc>=0.5"') %}{% endif %}
+    {% if cookiecutter.add_sphinx_docs | default(false) %}
+        {% do doc_deps.append('"sphinx>=8.0"') %}
+        {% do doc_deps.append('"sphinx-rtd-theme>=3.0"') %}
+        {% do doc_deps.append('"sphinx-markdown-builder>=0.6"') %}
+        {% do doc_deps.append('"sphinx-autodoc-typehints>=3.5"') %}
+        {% do doc_deps.append('"myst-parser>=0.18"') %}
+    {% endif %}
+[project.optional-dependencies]
+dev = [
+  {{ dev_deps | join(',\n') | indent(2) }}
+]
+docs = [
+  {{ doc_deps | join(',\n') | indent(2) }}
+]
+{% endmacro %}

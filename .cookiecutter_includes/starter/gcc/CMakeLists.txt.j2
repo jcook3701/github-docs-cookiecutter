@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.16)
+project({{ cookiecutter.project_slug | literal }} LANGUAGES CXX)
+
+add_library(starter STATIC src/starter.cpp)
+target_include_directories(starter PUBLIC include)
+target_compile_features(starter PUBLIC cxx_std_17)
+
+add_executable(${PROJECT_NAME} src/main.cpp)
+target_link_libraries(${PROJECT_NAME} PRIVATE starter)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(starter_test tests/starter.cpp)
+    target_link_libraries(starter_test PRIVATE starter)
+    add_test(NAME starter COMMAND starter_test)
+endif()
+
+install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
+set(CPACK_PACKAGE_CONTACT {{ cookiecutter.email | literal }})
+set(CPACK_PACKAGE_VERSION {{ cookiecutter.version | literal }})
+include(CPack)

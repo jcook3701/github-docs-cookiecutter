@@ -1,0 +1,54 @@
+{#
+# makefile/envs/ros2/bloom-release.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides the configuration dictionary for the Bloom Release tool.
+        Maps ROS distro metadata generation to the global release group.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: The tool configuration object including the group metadata.
+    #}
+    {%- set s = settings -%}
+    {%- set config = {
+        "id": "bloom-release",
+        "name": "Bloom Release",
+        "icon": "🌸",
+        "group": groups.release,
+        "command": "bloom-release",
+        "description": "Generate release metadata for the ROS buildfarm.",
+        "modes": {
+            "release": {
+                "id": "bloom-release",
+                "args": "--rosdistro " ~ cookiecutter.ros_distro | default('humble') ~ " " ~
+                        "--track " ~ cookiecutter.ros_distro | default('humble') ~ " " ~
+                        "$(" ~ s.project.name.label ~ ")",
+                "start_msg": "🌸 Generating ROS release metadata with Bloom...",
+                "end_msg": "✅ Bloom release metadata generated!"
+            }
+        }
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}

@@ -1,0 +1,49 @@
+{#
+# registry/engines/rust/__init__.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{%- import '.cookiecutter_includes/registry/utils.j2' as utils with context -%}
+{%- import '.cookiecutter_includes/registry/engines/rust/built-in.j2' as _built_in with context -%}
+{%- import '.cookiecutter_includes/registry/engines/rust/git-cliff.j2' as _git_cliff with context -%}
+
+{% macro get_active_tools(ns) %}
+    {%- set cargo = {} -%}
+    {%- set git_cliff = {} -%}
+
+    {%- do _built_in.get_config(ns.pkg_groups, ns.settings, cargo) -%}
+    {%- do _git_cliff.get_config(ns.pkg_groups, ns.settings, git_cliff) -%}
+
+    {%- set tools_to_check = [
+        cargo,
+        git_cliff
+    ] -%}
+
+    {%- for tool_cfg in tools_to_check -%}
+        {%- if tool_cfg is mapping -%}
+            {%- set feature_id = tool_cfg.id | upper | replace("-", "_") -%}
+
+            {%- set is_core = false -%}
+            {%- set is_enabled = ns.features.engines.rust.get(feature_id) | default(false) -%}
+
+            {%- if is_core or is_enabled -%}
+                {{- utils.register_tool(ns, tool_cfg) -}}
+            {%- endif -%}
+        {%- endif -%}
+    {%- endfor -%}
+{% endmacro %}

@@ -1,9 +1,22 @@
 {
   "project_name": "github-docs-cookiecutter",
   "project_slug": "{{ cookiecutter.project_name | slugify }}",
+  "site_type": [
+    "documentation",
+    "company",
+    "blog",
+    "portfolio",
+    "landing_page"
+  ],
+  "pages_site_type": [
+    "project",
+    "user_or_organization"
+  ],
+  "custom_domain": "",
   "company": null,
-  "author": "Jared Cook",
+  "author": "Jared W. Cook",
   "email": "jcook3701+github@gmail.com",
+  "formspree_form_path": "",
   "version": "0.1.0",
   "timezone": [
     "America/Los_Angeles"
@@ -32,11 +45,11 @@
   "ga_tracking": "G-C7PWLWSHB9",
   "github_org": null,
   "github_username": "jcook3701",
-  "github_io": "https://{{ cookiecutter.github_username }}.github.io/{{ cookiecutter.project_slug }}",
+  "github_io": "https://{{ cookiecutter.github_org or cookiecutter.github_username }}.github.io/{{ cookiecutter.project_slug }}",
   "twitter_username": "",
   "linkedin_usercode": "jared-cook-b3585a114",
   "buymeacoffee_username": "jcook3701",
-  "repo_url": "https://github.com/{{ cookiecutter.github_username }}/{{ cookiecutter.project_slug }}",
+  "repo_url": "https://github.com/{{ cookiecutter.github_org or cookiecutter.github_username }}/{{ cookiecutter.project_slug }}",
   "theme": [
     "just-the-docs/just-the-docs@v0.11.0",
     "pmarsceill/just-the-docs",
@@ -45,6 +58,8 @@
     "poole/lanyon",
     "zerostaticthemes/jekyll-serif-theme",
     "mmistakes/minimal-mistakes",
+    "raviriley/agency-jekyll-theme",
+    "CloudCannon/hydra-jekyll-template",
     "emilbaehr/automatic-app-landing-page",
     "LeNPaul/Millennial"
   ],
@@ -54,18 +69,21 @@
     "cookiecutter",
     "python",
     "ros2",
-    "typescript"
+    "typescript",
+    "rust",
+    "ruby",
+    "documentation"
   ],
   "_default_branch": "master",
   "_is_sub_template": true,
   "_copy_without_render": [
-    "README.md",
     "_includes/*"
   ],
   "_extensions": [
       "jinja2.ext.do",
       "jinja2.ext.loopcontrols",
-      "jinja2_time.TimeExtension"
+      "jinja2_time.TimeExtension",
+      "cookiecutter_template_source.TemplateSourceExtension"
   ],
   "_jinja2_env_vars": {
     "lstrip_blocks": true,

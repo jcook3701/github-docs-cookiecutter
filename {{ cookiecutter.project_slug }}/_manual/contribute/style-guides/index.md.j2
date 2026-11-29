@@ -1,0 +1,7 @@
+{% import "vars/main.j2" as cfg with context %}
+{% import "macros/style-guides.j2" as guides with context %}
+{% from "macros/front-matter.j2" import page with context %}
+{{ page("Style Guide", "Apply the project's language and configuration standards.", cfg.theme.page_layout, nav_order=6, parent="Contribute", has_children=true) }}
+
+## Style Guides
+{{ guides.links() }}

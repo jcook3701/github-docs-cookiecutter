@@ -1,0 +1,52 @@
+{#
+# makefile/envs/cookiecutter/_config.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{%- import '.cookiecutter_includes/registry/debug.j2' as debug with context -%}
+
+{%- set cookiecutter_engine = "python" %}
+
+{%- set cookiecutter_settings_map = {
+    "python_settings": {
+        "_title": "Python Settings",
+        "_icon": "🐍",
+        "_version":  {"val": cookiecutter.python_version, "label": "PYTHON_VERSION"},
+        "deps":     {"val": ".", "label": "DEPS"},
+        "dev_deps": {"val": ".[dev]", "label": "DEV_DEPS"},
+        "dev_docs": {"val": ".[docs]", "label": "DEV_DOCS"}
+    },
+    "python_infra": {
+        "_title": "Python Commands (venv, activate, pip)",
+        "_icon": "🐍",
+        "python_cmd":   {"val": "python" ~ cookiecutter.python_version, "label": "PYTHON_CMD"},
+        "venv_dir":     {"val": "$(PROJECT_ROOT)/.venv", "label": "VENV_DIR"},
+        "activate":     {"val": "source $(VENV_DIR)/bin/activate", "label": "ACTIVATE"},
+        "python":       {"val": "$(ACTIVATE) && $(PYTHON_CMD)", "label": "PYTHON"}
+    }
+ } -%}
+
+{%- set cookiecutter_command_map ={
+    "COOKIECUTTER":    cookiecutter.__python.cookiecutter | default(false),
+} -%}
+
+{%- set validate = debug.validate_features(cookiecutter_command_map, "cookiecutter/_config.j2") -%}
+{% if validate == "PASS" %}
+    {% set features = cookiecutter_command_map %}
+    {% set settings = cookiecutter_settings_map %}
+{% endif %}

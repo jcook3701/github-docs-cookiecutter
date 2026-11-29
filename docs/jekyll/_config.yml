@@ -1,10 +1,10 @@
 # github-docs-cookiecutter Documentation
 ---
 title: "github-docs-cookiecutter"
-author: "Jared Cook"
+author: "Jared W. Cook"
 version: "0.1.1"
 license: "AGPL-3.0-or-later"
-copyright: "Copyright (c) 2025-2026, Jared Cook"
+copyright: "Copyright (c) 2025-2026, Jared W. Cook"
 timezone: "America/Los_Angeles"
 description: "Github docs cookiecutter template generation."
 remote_theme: "just-the-docs/just-the-docs@v0.11.0"
@@ -103,7 +103,7 @@ back_to_top: true
 back_to_top_text: "Back to top"
 
 footer_content: >-
-  Copyright (c) 2025-2026, Jared Cook. Distributed by an
+  Copyright (c) 2025-2026, Jared W. Cook. Distributed by an
   <a href="https://github.com/jcook3701/github-docs-cookiecutter/blob/master/LICENSE.md">
       AGPL-3.0-or-later license.
   </a>

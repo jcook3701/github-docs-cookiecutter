@@ -1,0 +1,25 @@
+{% import "vars/main.j2" as cfg with context %}
+{% from "macros/front-matter.j2" import page with context %}
+{{ page("Contributor License Agreement (CLA)", "Review the contributor license terms.", cfg.theme.page_layout, nav_order=1, parent="Developer Resources") }}
+{% if cfg.values.contribution_model | upper == "CLA" %}
+## Contributor License Agreement
+
+The authoritative agreement for {{ cfg.markdown.project_slug }} is the
+[versioned CLA V2.0 in the repository]({{ cfg.values.repo_blob }}/cla/v2/agreement.md).
+
+Read the complete published agreement before signing. When CLA Assistant
+requests acceptance, post the exact statement specified in that agreement
+on your pull request. The workflow verifies the published version before
+recording acceptance in `cla/v2/signatures.json`.
+
+Earlier signatures are preserved separately; a V1 signature is not acceptance
+of V2. Project-controlled automation does not exempt third-party contributors.
+
+See the [CLA privacy policy]({{ cfg.values.repo_blob }}/cla/v2/privacy.md)
+and contact the maintainers for questions about signing authority.
+{% else %}
+## Developer Certificate of Origin
+
+This project uses the [Developer Certificate of Origin](https://developercertificate.org/).
+Follow the repository's contribution instructions for the required sign-off.
+{% endif %}

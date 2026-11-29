@@ -1,0 +1,113 @@
+{#
+# registry/engines/typescript/npm.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides a multi-mode configuration for the NPM package manager.
+        Maps the full JavaScript/TypeScript lifecycle from installation to publishing.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: A tool configuration containing functional NPM modes.
+    #}
+    {%- set s = settings -%}
+    {%- set config = {
+        "id": "npm",
+        "name": "NPM",
+        "icon": "📥",
+        "group": groups.setup,
+        "command": "npm",
+        "description": "The standard package manager for the JavaScript runtime environment Node.js.",
+        "modes": {
+            "install": {
+                "args": "install",
+                "group": groups.deps,
+                "start_msg": "📥 Installing Node.js dependencies...",
+                "end_msg": "✅ Dependencies installed!"
+            },
+            "ci": {
+                "args": "ci",
+                "group": groups.deps,
+                "start_msg": "📥 Performing clean-slate dependency installation (CI mode)...",
+                "end_msg": "✅ Clean installation complete!"
+            },
+            "audit": {
+                "args": "audit",
+                "group": groups.security,
+                "start_msg": "🛡️  Auditing Node.js dependencies for vulnerabilities...",
+                "end_msg": "✅ Dependency audit complete!"
+            },
+            "outdated": {
+                "args": "outdated",
+                "group": groups.deps,
+                "start_msg": "🔍 Checking for outdated Node.js packages...",
+                "end_msg": "✅ Outdated check complete!"
+            },
+            "build": {
+                "args": "run build",
+                "group": groups.pkg,
+                "start_msg": "🏗️  Building JavaScript/TypeScript production assets...",
+                "end_msg": "✅ Build complete!"
+            },
+            "test": {
+                "args": "test",
+                "group": groups.test,
+                "aggregate_suffix": "run",
+                "start_msg": "Running NPM tests...",
+                "end_msg": "NPM tests complete!"
+            },
+            "version-patch": {
+                "args": "version patch",
+                "group": groups.version,
+                "start_msg": "🔖 Bumping NPM patch version...",
+                "end_msg": "✅ NPM version updated!"
+            },
+            "version-minor": {
+                "args": "version minor",
+                "group": groups.version,
+                "start_msg": "🔖 Bumping NPM minor version...",
+                "end_msg": "✅ NPM version updated!"
+            },
+            "version-major": {
+                "args": "version major",
+                "group": groups.version,
+                "start_msg": "🔖 Bumping NPM major version...",
+                "end_msg": "✅ NPM version updated!"
+            },
+            "publish": {
+                "args": "publish --access public",
+                "group": groups.release,
+                "start_msg": "🚢 Publishing package to NPM registry...",
+                "end_msg": "✅ Publication complete!"
+            },
+            "publish-dry": {
+                "args": "publish --dry-run",
+                "group": groups.release,
+                "start_msg": "🚢 Performing NPM publish dry-run...",
+                "end_msg": "✅ Dry-run complete!"
+            }
+        }
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}

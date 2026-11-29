@@ -1,0 +1,56 @@
+{#
+# registry/engines/ruby/built-in.j2 for cookiecutter-cookiecutter
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as
+# published by the Free Software Foundation, either version 3 of the
+# License, or (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#}
+
+{% macro get_config(groups, settings, result) %}
+    {#
+        Provides the configuration dictionary for Bundler (Ruby).
+        Maps dependency management and environment setup to the global setup group.
+
+        Args:
+            groups (dict): The hydrated ns.pkg_groups dictionary.
+            settings (dict): The hydrated settings dictionary.
+            result (dict): A dictionary to be updated with the config.
+
+        Returns:
+            dict: The tool configuration object for core Ruby dependency management.
+    #}
+    {%- set s = settings -%}
+    {%- set config = {
+        "id": "bundler",
+        "name": "Bundler",
+        "icon": "💎",
+        "group": groups.setup,
+        "command": "bundle",
+        "description": "The Ruby dependency manager and environment controller.",
+        "modes": {
+            "install": {
+                "args": "config set --local path $(" ~ s.ruby_settings.bundle_path.label ~ ") && bundle install",
+                "start_msg": "💎 Installing Ruby gems into $(" ~ s.ruby_settings.bundle_path.label ~ ")...",
+                "end_msg": "✅ Gem installation complete!"
+            },
+            "update": {
+                "args": "update",
+                "start_msg": "🔄 Updating Ruby gems via Bundler...",
+                "end_msg": "✅ Gems updated successfully!"
+            }
+        }
+    } -%}
+    {%- do result.update(config) -%}
+{% endmacro %}

@@ -1,0 +1,8 @@
+{% import "vars/main.j2" as cfg with context %}
+{% macro links() -%}
+{% for key, title in cfg.style_guides.items() %}
+{% if key in cfg.selected_style_guides %}
+* [{{ title }} style guide]({{ "{% link _manual/contribute/style-guides/" ~ key ~ ".md %}" }}).
+{% endif %}
+{% endfor %}
+{%- endmacro %}
