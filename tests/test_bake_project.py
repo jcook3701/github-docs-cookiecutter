@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -29,7 +30,8 @@ import pytest
 import yaml
 from pytest_cookies.plugin import Cookies, Result
 
-JUST_THE_DOCS = "just-the-docs/just-the-docs@v0.11.0"
+JUST_THE_DOCS = "just-the-docs/just-the-docs@v0.12.0"
+JUST_THE_DOCS_LEGACY = "just-the-docs/just-the-docs@v0.11.0"
 JUST_THE_DOCS_ALIAS = "pmarsceill/just-the-docs"
 READ_THE_DOCS = "carlosperate/jekyll-theme-rtd"
 MINIMAL_MISTAKES = "mmistakes/minimal-mistakes"
@@ -38,6 +40,7 @@ AGENCY = "raviriley/agency-jekyll-theme"
 SUPPORTED_THEMES = (
     (JUST_THE_DOCS, "documentation", JUST_THE_DOCS, "default"),
     (JUST_THE_DOCS_ALIAS, "documentation", JUST_THE_DOCS, "default"),
+    (JUST_THE_DOCS_LEGACY, "documentation", JUST_THE_DOCS_LEGACY, "default"),
     (READ_THE_DOCS, "documentation", f"{READ_THE_DOCS}@v1.4.0", "default"),
     (MINIMAL_MISTAKES, "blog", f"{MINIMAL_MISTAKES}@4.28.1", "home"),
     (
@@ -186,9 +189,12 @@ def test_full_site_starters_fail_explicitly(cookies: Cookies, theme: str) -> Non
 
 
 def test_theme_matrix_covers_every_configured_selection() -> None:
-    """Keep the support contract in sync with all eleven theme choices."""
+    """Keep the support contract in sync with configured theme choices."""
     covered = {theme for theme, *_rest in SUPPORTED_THEMES} | set(UNSUPPORTED_THEMES)
-    assert len(covered) == 11
+    config = json.loads(
+        (Path(__file__).resolve().parents[1] / "cookiecutter.json").read_text()
+    )
+    assert covered == set(config["theme"])
 
 
 @pytest.mark.parametrize(("site_type", "theme", "expected_path"), SITE_TYPE_CASES)

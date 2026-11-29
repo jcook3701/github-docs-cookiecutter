@@ -51,6 +51,7 @@
   "buymeacoffee_username": "jcook3701",
   "repo_url": "https://github.com/{{ cookiecutter.github_org or cookiecutter.github_username }}/{{ cookiecutter.project_slug }}",
   "theme": [
+    "just-the-docs/just-the-docs@v0.12.0",
     "just-the-docs/just-the-docs@v0.11.0",
     "pmarsceill/just-the-docs",
     "carlosperate/jekyll-theme-rtd",
