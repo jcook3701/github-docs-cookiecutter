@@ -75,7 +75,7 @@
     "ruby",
     "documentation"
   ],
-  "_default_branch": "master",
+  "_default_branch": "main",
   "_is_sub_template": true,
   "_copy_without_render": [
     "_includes/*"
