@@ -30,9 +30,15 @@
   </thead>
   <tbody>
     <tr>
-      <td><code class="language-plaintext highlighter-rouge">just-the-docs/just-the-docs@v0.11.0</code></td>
+      <td><code class="language-plaintext highlighter-rouge">just-the-docs/just-the-docs@v0.12.0</code></td>
       <td>Documentation</td>
       <td>Pinned remote theme</td>
+      <td>MIT</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">just-the-docs/just-the-docs@v0.11.0</code></td>
+      <td>Documentation</td>
+      <td>Legacy pinned remote theme</td>
       <td>MIT</td>
     </tr>
     <tr>

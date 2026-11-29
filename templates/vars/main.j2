@@ -137,11 +137,25 @@
 {# Theme registry. A false support flag means no incomplete theme is applied. #}
 {# -------------------------------------------------------------------------- #}
 {% set theme_aliases = {
-  'pmarsceill/just-the-docs': 'just-the-docs/just-the-docs@v0.11.0'
+  'pmarsceill/just-the-docs': 'just-the-docs/just-the-docs@v0.12.0'
 } %}
 
 {# Agency has no Git tags; its remote reference pins the tested master commit. #}
 {% set themes = {
+  'just-the-docs/just-the-docs@v0.12.0': {
+    'family': 'just_the_docs', 'label': 'Just the Docs',
+    'supported': true,
+    'support_note': 'Supported for documentation websites through the pinned remote theme.',
+    'integration': 'remote_theme',
+    'source': 'https://github.com/just-the-docs/just-the-docs', 'license': 'MIT',
+    'site_types': ['documentation'],
+    'remote_theme': 'just-the-docs/just-the-docs@v0.12.0',
+    'jekyll_version': '~> 4.4',
+    'page_layout': 'default', 'post_layout': 'default', 'archive_layout': 'default',
+    'navigation': 'just_the_docs', 'resource_pack': none,
+    'plugins': [], 'gems': [], 'collections': {}, 'home_layout': 'default',
+    'config_template': 'themes/just-the-docs.yml.j2'
+  },
   'just-the-docs/just-the-docs@v0.11.0': {
     'family': 'just_the_docs', 'label': 'Just the Docs',
     'supported': true,
@@ -343,16 +357,16 @@
 {# Dependencies and plugins are structured, versionable, and de-duplicated.  #}
 {# -------------------------------------------------------------------------- #}
 {% set core_gems = [
-  {'name': 'faraday', 'version': '~> 2.14.3'},
+  {'name': 'faraday', 'version': '~> 2.15.1'},
   {'name': 'faraday-retry', 'version': '~> 2.4'},
-  {'name': 'bigdecimal', 'version': none},
+  {'name': 'bigdecimal', 'version': '~> 4.1.3'},
   {'name': 'csv', 'version': '~> 3.3.7'},
   {'name': 'logger', 'version': none},
   {'name': 'base64', 'version': none},
   {'name': 'webrick', 'version': none}
 ] %}
 {% set base_plugins = [
-  {'name': 'jekyll-redirect-from', 'version': '~> 0.16'},
+  {'name': 'jekyll-redirect-from', 'version': '~> 0.17'},
   {'name': 'jekyll-seo-tag', 'version': '~> 2.9'},
   {'name': 'jekyll-github-metadata', 'version': '~> 2.16'},
   {'name': 'jekyll-include-cache', 'version': '~> 0.3'},
