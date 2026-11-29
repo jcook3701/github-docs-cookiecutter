@@ -7,7 +7,7 @@ license: "AGPL-3.0-or-later"
 copyright: "Copyright (c) 2025-2026, Jared W. Cook"
 timezone: "America/Los_Angeles"
 description: "Github docs cookiecutter template generation."
-remote_theme: "just-the-docs/just-the-docs@v0.11.0"
+remote_theme: "just-the-docs/just-the-docs@v0.12.0"
 ga_tracking: "G-C7PWLWSHB9"
 
 repo_url: "https://github.com/jcook3701/github-docs-cookiecutter"

@@ -16,7 +16,8 @@ The generator only publishes combinations that have the layouts, dependencies, a
 
 | Theme selection | Compatible website types | Integration | License |
 | --- | --- | --- | --- |
-| `just-the-docs/just-the-docs@v0.11.0` | Documentation | Pinned remote theme | MIT |
+| `just-the-docs/just-the-docs@v0.12.0` | Documentation | Pinned remote theme | MIT |
+| `just-the-docs/just-the-docs@v0.11.0` | Documentation | Legacy pinned remote theme | MIT |
 | `pmarsceill/just-the-docs` | Documentation | Legacy alias normalized to the pinned canonical theme | MIT |
 | `carlosperate/jekyll-theme-rtd` | Documentation | Pinned remote theme plus licensed collection-navigation override | BSD-2-Clause |
 | `mmistakes/minimal-mistakes` | Documentation, company, blog, portfolio, landing page | Pinned remote theme plus generated site-type navigation | MIT |
