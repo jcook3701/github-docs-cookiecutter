@@ -511,7 +511,17 @@ def test_standalone_and_embedded_cla(cookies: Cookies) -> None:
         f"blob {len(agreement)}\0".encode() + agreement, usedforsecurity=False
     ).hexdigest()
     workflow = _load_yaml(standalone / ".github/workflows/cla.yml")
-    steps = workflow["jobs"]["CLAAssistant"]["steps"]
+    job = workflow["jobs"]["CLAAssistant"]
+    assert job["timeout-minutes"] == 5
+    steps = job["steps"]
+    assert (
+        steps[0]["env"]["AGREEMENT_BRANCH"]
+        == "${{ github.event.repository.default_branch }}"
+    )
+    assert steps[-1]["with"]["path-to-document"] == (
+        "https://github.com/${{ github.repository }}/blob/"
+        "${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
+    )
     assert digest in steps[0]["run"]
     assert steps[-1]["with"]["branch"] == "cla-signatures"
     assert steps[2]["env"]["SIGNATURE_BRANCH"] == "cla-signatures"

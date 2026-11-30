@@ -24,6 +24,7 @@
 - *(ci)* Render documentation once during lint checks
 - Preserve branch protections with dedicated CLA storage
 - Complete CLA regression test type annotations
+- Correct documentation preview permissions
 
 ### ⚙️  Miscellaneous
 
@@ -302,6 +303,9 @@ Promote protected CLA V2 storage
 - Merge pull request #78 from cookscodeinc/feat-029
 
 chore: Reconcile production branch history
+- Merge pull request #79 from cookscodeinc/feat-030
+
+feat: Add containerized documentation preview
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed
