@@ -58,6 +58,30 @@ No Formspree form path was configured, so the homepage shows a working email lin
 The generated `THIRD_PARTY_NOTICES.md` records the pinned Agency theme and its license.
 {% endif %}
 
+## Local development
+
+With Docker and the Compose plugin installed, run from the directory
+containing the site Makefile (the standalone site root or `docs/jekyll`
+in an embedded project):
+
+```bash
+make run
+```
+
+Open [http://localhost:4000{{ cfg.values.baseurl }}/](http://localhost:4000{{ cfg.values.baseurl }}/).
+The preview uses Ruby 3.3 in a container, mounts the site source read-only,
+and reloads the browser when files change. No host Ruby is required.
+The container uses your local user and group IDs to read private checkouts
+without changing file permissions.
+The first image build installs the gems; the pinned remote theme requires
+network access. Existing Gemfile.lock dependencies are preserved. For a
+new site without a lockfile, gems are resolved inside the image.
+
+Press Ctrl+C to stop the server, or use `make stop` to remove its container
+and network. Stop one preview before starting another on the same ports.
+For native development with Ruby 3.3, use `make ruby-install` and
+`make jekyll-serve`.
+
 ## Contributing
 
 Issues and pull requests are welcome in the [GitHub repository]({{ cfg.values.repo_url }}).

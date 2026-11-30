@@ -1,0 +1,6 @@
+# Only dependency files are needed to build the development image.
+*
+!Gemfile
+!Gemfile.lock
+!docker/
+!docker/Dockerfile

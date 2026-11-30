@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+name: jekyll-github-docs-cookiecutter
+
+services:
+  website:
+    image: "jekyll-github-docs-cookiecutter:local"
+    build:
+      context: "."
+      dockerfile: "docker/Dockerfile"
+    init: true
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    working_dir: "/workspace"
+    read_only: true
+    cap_drop:
+      - "ALL"
+    security_opt:
+      - "no-new-privileges:true"
+    tmpfs:
+      - "/tmp:exec,mode=1777"
+    ports:
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:35729:35729"
+    volumes:
+      - type: "bind"
+        source: "."
+        target: "/workspace"
+        read_only: true
+    environment:
+      HOME: "/tmp"
+      JEKYLL_ENV: "development"
+    command:
+      - "bundle"
+      - "_2.5.23_"
+      - "exec"
+      - "jekyll"
+      - "serve"
+      - "--config"
+      - "_config.yml"
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "4000"
+      - "--livereload"
+      - "--livereload-port"
+      - "35729"
+      - "--force_polling"
+      - "--disable-disk-cache"
+      - "--destination"
+      - "/tmp/website"
