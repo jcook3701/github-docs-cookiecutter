@@ -25,6 +25,6 @@
         "typescript"
     ],
     "import": [
-        "https://raw.githubusercontent.com/cookscodeinc/cspell-dictionary/b91634073d24affcf615898121514b2fa9c0f1ba/cspell.json"
+        "https://raw.githubusercontent.com/cookscodeinc/cspell-dictionary/4ed287640501149d3c51006075742e5f3d13778f/cspell.json"
     ]
 }
