@@ -131,4 +131,24 @@ If you're interested in contributing to the {{ site.title }} project:
 This project is licensed under the **{{ site.license }} License**.  
 See the [LICENSE]({{ site.repo_blob }}/LICENSE.md) file for the full license text.  
 
-SPDX-License-Identifier: {{ site.license }}  
+SPDX-License-Identifier: {{ site.license }}
+
+## Local development
+
+With Docker and the Compose plugin installed, run:
+
+```bash
+make run
+```
+
+Open [http://localhost:4000/github-docs-cookiecutter/](http://localhost:4000/github-docs-cookiecutter/).
+The preview uses Ruby 3.3 in a container, mounts the site source read-only,
+and reloads the browser when files change. No host Ruby is required.
+The first image build installs the gems; the pinned remote theme requires
+network access. Existing Gemfile.lock dependencies are preserved. For a
+new site without a lockfile, gems are resolved inside the image.
+
+Press Ctrl+C to stop the server, or use `make stop` to remove its container
+and network. Stop one preview before starting another on the same ports.
+For native development with Ruby 3.3, use `make ruby-install` and
+`make jekyll-serve`.

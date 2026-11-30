@@ -284,6 +284,23 @@ Preserve branch protections with dedicated CLA storage
 - Merge pull request #76 from cookscodeinc/feat-028
 
 feat: Centralize shared spelling and dependency updates
+- Merge pull request #64 from jcook3701/develop
+
+feat: promote shared documentation standards and CLA V2
+- Initialize contribution signature storage
+- Merge pull request #71 from jcook3701/develop
+
+build(deps): promote consolidated Dependabot updates
+- Merge pull request #73 from cookscodeinc/develop
+
+feat: promote organization repository configuration
+- Merge pull request #75 from cookscodeinc/develop
+
+Promote protected CLA V2 storage
+- Reconcile production branch history
+- Merge pull request #78 from cookscodeinc/feat-029
+
+chore: Reconcile production branch history
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

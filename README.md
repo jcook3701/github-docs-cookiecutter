@@ -228,3 +228,22 @@ The <strong>github-docs-cookiecutter</strong> is used to maintain documentation 
 See the <a href="https://github.com/cookscodeinc/github-docs-cookiecutter/blob/main/LICENSE.md">LICENSE</a> file for the full license text.</p>
 
 <p>SPDX-License-Identifier: AGPL-3.0-or-later</p>
+
+<h2 id="local-development">Local development</h2>
+
+<p>With Docker and the Compose plugin installed, run:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>make run
+</code></pre></div></div>
+
+<p>Open <a href="http://localhost:4000/github-docs-cookiecutter/">http://localhost:4000/github-docs-cookiecutter/</a>.
+The preview uses Ruby 3.3 in a container, mounts the site source read-only,
+and reloads the browser when files change. No host Ruby is required.
+The first image build installs the gems; the pinned remote theme requires
+network access. Existing Gemfile.lock dependencies are preserved. For a
+new site without a lockfile, gems are resolved inside the image.</p>
+
+<p>Press Ctrl+C to stop the server, or use <code class="language-plaintext highlighter-rouge">make stop</code> to remove its container
+and network. Stop one preview before starting another on the same ports.
+For native development with Ruby 3.3, use <code class="language-plaintext highlighter-rouge">make ruby-install</code> and
+<code class="language-plaintext highlighter-rouge">make jekyll-serve</code>.</p>

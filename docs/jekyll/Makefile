@@ -46,7 +46,7 @@ JEKYLL_BUILD := bundle exec jekyll build --trace --verbose
 JEKYLL_CLEAN := bundle exec jekyll clean
 JEKYLL_SERVE := bundle exec jekyll serve
 # --------------------------------------------------
-.PHONY: all ruby-install jekyll jekyll-serve build run clean help
+.PHONY: all ruby-install jekyll jekyll-serve build run stop clean help
 # --------------------------------------------------
 # Default:
 # --------------------------------------------------
@@ -69,7 +69,12 @@ jekyll-serve:
 	$(AT)$(JEKYLL_SERVE)
 
 build: jekyll
-run: jekyll-serve
+# Local preview uses the pinned Ruby environment in Docker Compose.
+run:
+	$(AT)docker compose up --build
+
+stop:
+	$(AT)docker compose down
 # --------------------------------------------------
 # 🧹 Clean artifacts
 # --------------------------------------------------
@@ -88,7 +93,9 @@ help:
 	$(AT)echo "Usage:"
 	$(AT)echo "  make ruby-install           Installs Gemfile packages."
 	$(AT)echo "  make build                  Generate Jekyll documentation"
-	$(AT)echo "  make run                    Serve Jekyll site locally"
+	$(AT)echo "  make run                    Serve Jekyll locally in Docker Compose"
+	$(AT)echo "  make stop                   Stop the local Docker Compose server"
+	$(AT)echo "  make jekyll-serve           Serve locally using installed Ruby"
 	$(AT)echo "  make clean                  Clean Jekyll build artifacts"
 	$(AT)echo "  make all                    Run make (build)"
 	$(AT)echo "Options:"

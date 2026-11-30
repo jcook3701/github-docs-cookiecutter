@@ -147,6 +147,41 @@ def test_bake_with_defaults(cookies: Cookies) -> None:
     _assert_no_jinja_suffixes(project_path)
 
 
+@pytest.mark.parametrize("pages_site_type", ("project", "user_or_organization"))
+def test_generated_container_preview(cookies: Cookies, pages_site_type: str) -> None:
+    """Generate a local preview without changing native deployment targets."""
+    project_path = _bake(cookies, pages_site_type=pages_site_type)
+    config = _load_yaml(project_path / "_config.yml")
+    compose = _load_yaml(project_path / "compose.yml")
+    service = compose["services"]["website"]
+    dockerfile = (project_path / "docker/Dockerfile").read_text()
+    readme = (project_path / "README.md").read_text()
+    assert compose["name"] == "jekyll-github-docs-cookiecutter"
+    assert service["ports"] == ["127.0.0.1:4000:4000", "127.0.0.1:35729:35729"]
+    assert service["user"] == "65534:65534"
+    assert service["read_only"] and service["volumes"][0]["read_only"]
+    assert "--livereload" in service["command"]
+    assert "/tmp/website" in service["command"]
+    assert "BUNDLE_GEMFILE=/opt/jekyll/Gemfile" in dockerfile
+    assert "COPY Gemfile* ./" in dockerfile
+    assert "if [ -f Gemfile.lock ]" in dockerfile
+    assert "BUNDLE_FROZEN=true" in dockerfile
+    assert (project_path / ".dockerignore").is_file()
+    assert {"compose.yml", "docker"}.issubset(config["exclude"])
+    assert f"http://localhost:4000{config['baseurl']}/" in readme
+    assert not (project_path / "Gemfile.lock").exists()
+    run = subprocess.run(
+        ["make", "-n", "run", "stop"],
+        cwd=project_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "docker compose up --build" in run.stdout
+    assert "docker compose down" in run.stdout
+    _assert_no_jinja_suffixes(project_path)
+
+
 def test_bake_with_custom_name(cookies: Cookies) -> None:
     """Ensure a custom project name controls the output directory."""
     project_path = _bake(cookies, project_name="Test Project")
