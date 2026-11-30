@@ -158,12 +158,16 @@ def test_generated_container_preview(cookies: Cookies, pages_site_type: str) -> 
     readme = (project_path / "README.md").read_text()
     assert compose["name"] == "jekyll-github-docs-cookiecutter"
     assert service["ports"] == ["127.0.0.1:4000:4000", "127.0.0.1:35729:35729"]
-    assert service["user"] == "65534:65534"
+    assert service["user"] == "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     assert service["read_only"] and service["volumes"][0]["read_only"]
     assert "--livereload" in service["command"]
     assert "/tmp/website" in service["command"]
     assert "BUNDLE_GEMFILE=/opt/jekyll/Gemfile" in dockerfile
-    assert "COPY Gemfile* ./" in dockerfile
+    assert "COPY --chmod=0644 Gemfile* ./" in dockerfile
+    assert "chmod 0755 /opt/jekyll" in dockerfile
+    assert "chmod 0644 Gemfile Gemfile.lock" in dockerfile
+    assert "USER 65534:65534" in dockerfile
+    assert "exec jekyll --version" in dockerfile
     assert "if [ -f Gemfile.lock ]" in dockerfile
     assert "BUNDLE_FROZEN=true" in dockerfile
     assert (project_path / ".dockerignore").is_file()
@@ -177,7 +181,9 @@ def test_generated_container_preview(cookies: Cookies, pages_site_type: str) -> 
         capture_output=True,
         text=True,
     )
-    assert "docker compose up --build" in run.stdout
+    assert "docker compose up --build --exit-code-from website" in run.stdout
+    assert "LOCAL_UID=" in run.stdout
+    assert "LOCAL_GID=" in run.stdout
     assert "docker compose down" in run.stdout
     _assert_no_jinja_suffixes(project_path)
 

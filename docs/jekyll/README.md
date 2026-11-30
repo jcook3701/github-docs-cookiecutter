@@ -135,20 +135,22 @@ SPDX-License-Identifier: {{ site.license }}
 
 ## Local development
 
-With Docker and the Compose plugin installed, run:
+With Docker and the Compose plugin installed, run from the repository root:
 
 ```bash
-make run
+make -C docs/jekyll run
 ```
 
 Open [http://localhost:4000/github-docs-cookiecutter/](http://localhost:4000/github-docs-cookiecutter/).
 The preview uses Ruby 3.3 in a container, mounts the site source read-only,
 and reloads the browser when files change. No host Ruby is required.
+The container uses your local user and group IDs to read private checkouts
+without changing file permissions.
 The first image build installs the gems; the pinned remote theme requires
 network access. Existing Gemfile.lock dependencies are preserved. For a
 new site without a lockfile, gems are resolved inside the image.
 
-Press Ctrl+C to stop the server, or use `make stop` to remove its container
+Press Ctrl+C to stop the server, or use `make -C docs/jekyll stop` to remove its container
 and network. Stop one preview before starting another on the same ports.
-For native development with Ruby 3.3, use `make ruby-install` and
-`make jekyll-serve`.
+For native development with Ruby 3.3, use `make -C docs/jekyll ruby-install` and
+`make -C docs/jekyll jekyll-serve`.

@@ -69,8 +69,13 @@ jekyll-serve:
 
 build: jekyll
 # Local preview uses the pinned Ruby environment in Docker Compose.
+LOCAL_UID ?= $(shell id -u)
+LOCAL_GID ?= $(shell id -g)
+
 run:
-	$(AT)docker compose up --build
+	$(AT)test "$(LOCAL_UID)" -ne 0 || { echo "Run the preview as a non-root user."; exit 1; }
+	$(AT)LOCAL_UID="$(LOCAL_UID)" LOCAL_GID="$(LOCAL_GID)" docker compose up --build --exit-code-from website
+
 
 stop:
 	$(AT)docker compose down

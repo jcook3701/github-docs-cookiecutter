@@ -10,7 +10,7 @@ services:
       context: "."
       dockerfile: "docker/Dockerfile"
     init: true
-    user: "65534:65534"
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     working_dir: "/workspace"
     read_only: true
     cap_drop:
