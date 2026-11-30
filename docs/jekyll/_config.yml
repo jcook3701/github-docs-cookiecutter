@@ -156,6 +156,8 @@ include:
 
 # Exclude files/folders from Jekyll processing
 exclude:
+  - compose.yml
+  - docker
   - node_modules
   - .DS_Store
   - Gemfile
