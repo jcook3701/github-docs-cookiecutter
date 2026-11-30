@@ -58,6 +58,9 @@ concurrency:
 jobs:
   CLAAssistant:
     runs-on: ubuntu-latest
+{% if model == "CLA" %}
+    timeout-minutes: 5
+{% endif %}
     if: >-
       (github.event_name == 'issue_comment' &&
       github.event.issue.pull_request != null &&
@@ -71,7 +74,7 @@ jobs:
       - name: Verify versioned agreement is published
         env:
           GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
-          AGREEMENT_BRANCH: "{{ cookiecutter._default_branch | default("main") }}"
+          AGREEMENT_BRANCH: {% raw %}${{ github.event.repository.default_branch }}{% endraw +%}
         run: |
           set -euo pipefail
           actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
@@ -137,10 +140,11 @@ jobs:
         with:
           # New agreement versions require separate signature records.
           path-to-signatures: "{{ model | lower }}/{{ "v2" if model == "CLA" else "v1" }}/signatures.json"
-          path-to-document: >-
 {% if model == "CLA" %}
-            {{ cookiecutter.repo_url }}/blob/{{ cookiecutter._default_branch | default("main") }}/cla/v2/agreement.md
+          path-to-document: "https://github.com/{% raw %}${{ github.repository }}{% endraw %}/blob/\
+            {% raw %}${{ github.event.repository.default_branch }}{% endraw %}/cla/v2/agreement.md"
 {% else %}
+          path-to-document: >-
             {{ cookiecutter.github_io }}/manual/developer-resources/{{ model | lower }}
 {% endif %}
           # This branch must allow signature commits from GITHUB_TOKEN.
