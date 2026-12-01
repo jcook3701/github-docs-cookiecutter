@@ -154,3 +154,24 @@ Press Ctrl+C to stop the server, or use `make -C docs/jekyll stop` to remove its
 and network. Stop one preview before starting another on the same ports.
 For native development with Ruby 3.3, use `make -C docs/jekyll ruby-install` and
 `make -C docs/jekyll jekyll-serve`.
+
+
+## Generator release preparation
+
+The generator repository itself prepares a checksummed source archive from
+the exact production commit. The read-only Release Preparation workflow
+retains the archive, manifest and checksums; it does not publish a release.
+
+From a clean numbered feature checkout with development dependencies installed:
+
+```shell
+export RELEASE_BASELINE="<verified published commit>"
+export PUBLISHED_VERSION="<verified published version>"
+RELEASE_OUTPUT="$(mktemp -d)/prepared" make release-prepare
+RELEASE_OUTPUT="$(mktemp -d)/candidate" make package-source
+```
+
+Review the version patch before applying it. Version metadata in the
+generator, Makefile, generator input and Jekyll site is synchronized by
+exact selectors. Direct release, tag, push and version mutation targets
+are disabled. Publication requires a separate approved workflow.
