@@ -129,11 +129,25 @@ tag = false
 commit = false
 
 [[tool.bumpversion.files]]
-filename = "Makefile"
+filename = "pyproject.toml"
+search = "\nversion = \"{current_version}\""
+replace = "\nversion = \"{new_version}\""
 [[tool.bumpversion.files]]
-filename = "README.md"
+filename = "Makefile"
+search = "VERSION := {current_version}"
+replace = "VERSION := {new_version}"
 [[tool.bumpversion.files]]
 filename = "docs/cookiecutter_input.json"
+search = '"version": "{current_version}"'
+replace = '"version": "{new_version}"'
+[[tool.bumpversion.files]]
+filename = "docs/jekyll/Makefile"
+search = 'VERSION = "{current_version}"'
+replace = 'VERSION = "{new_version}"'
+[[tool.bumpversion.files]]
+filename = "docs/jekyll/_config.yml"
+search = 'version: "{current_version}"'
+replace = 'version: "{new_version}"'
 # ====================================
 # Codespell Configuration:
 # ====================================

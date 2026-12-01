@@ -249,3 +249,22 @@ new site without a lockfile, gems are resolved inside the image.</p>
 and network. Stop one preview before starting another on the same ports.
 For native development with Ruby 3.3, use <code class="language-plaintext highlighter-rouge">make -C docs/jekyll ruby-install</code> and
 <code class="language-plaintext highlighter-rouge">make -C docs/jekyll jekyll-serve</code>.</p>
+
+<h2 id="generator-release-preparation">Generator release preparation</h2>
+
+<p>The generator repository itself prepares a checksummed source archive from
+the exact production commit. The read-only Release Preparation workflow
+retains the archive, manifest and checksums; it does not publish a release.</p>
+
+<p>From a clean numbered feature checkout with development dependencies installed:</p>
+
+<div class="language-shell highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">export </span><span class="nv">RELEASE_BASELINE</span><span class="o">=</span><span class="s2">"&lt;verified published commit&gt;"</span>
+<span class="nb">export </span><span class="nv">PUBLISHED_VERSION</span><span class="o">=</span><span class="s2">"&lt;verified published version&gt;"</span>
+<span class="nv">RELEASE_OUTPUT</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">mktemp</span> <span class="nt">-d</span><span class="si">)</span><span class="s2">/prepared"</span> make release-prepare
+<span class="nv">RELEASE_OUTPUT</span><span class="o">=</span><span class="s2">"</span><span class="si">$(</span><span class="nb">mktemp</span> <span class="nt">-d</span><span class="si">)</span><span class="s2">/candidate"</span> make package-source
+</code></pre></div></div>
+
+<p>Review the version patch before applying it. Version metadata in the
+generator, Makefile, generator input and Jekyll site is synchronized by
+exact selectors. Direct release, tag, push and version mutation targets
+are disabled. Publication requires a separate approved workflow.</p>
