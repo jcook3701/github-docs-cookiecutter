@@ -1,0 +1,25 @@
+{
+  "candidate_adapter": {
+    "kind": "source"
+  },
+  "required_pr_checks": [
+    "tests",
+    "jinja2-lint",
+    "typecheck",
+    "black-format-check",
+    "dependency-check",
+    "security-audit",
+    "spellcheck",
+    "CLAAssistant"
+  ],
+  "required_push_workflows": [
+    ".github/workflows/dependency-check.yml",
+    ".github/workflows/format-check.yml",
+    ".github/workflows/lint-check.yml",
+    ".github/workflows/security-audit.yml",
+    ".github/workflows/spellcheck.yml",
+    ".github/workflows/tests.yml",
+    ".github/workflows/typecheck.yml",
+    ".github/workflows/release-preparation.yml"
+  ]
+}

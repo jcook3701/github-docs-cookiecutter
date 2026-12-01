@@ -416,15 +416,13 @@ pip-install: ## The standard package installer for Python.
 # --------------------------------------------------
 # 🚀 Release (git-push, github-release)
 # --------------------------------------------------
-git-push: ## Distributed version control system for tracking changes in source code.
-	$(AT)echo "Running 🚀 Pushing tag $(RELEASE) to origin..."
-	$(AT)$(GIT) push origin $(RELEASE)
-	$(AT)echo "✅ Push complete!"
+git-push:
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
 
-github-release: ## GitHub’s official command line tool for repository and release management.
-	$(AT)echo "Running 🚀 Creating GitHub release for $(RELEASE)..."
-	$(AT)$(GITHUB) release create $(RELEASE) --generate-notes
-	$(AT)echo "✅ GitHub release created!"
+github-release:
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
 # --------------------------------------------------
 # 🛠️ Setup (venv-create, git-init, git-remote, github-auth)
 # --------------------------------------------------
@@ -527,25 +525,21 @@ git-commit: ## Distributed version control system for tracking changes in source
 # --------------------------------------------------
 # 🔖 Versioning (bumpversion-patch, bumpversion-minor, bumpversion-major, git-tag)
 # --------------------------------------------------
-bumpversion-patch: ## Version bumping tool with Git tagging support.
-	$(AT)echo "Running 🔖 Updating $(PROJECT_NAME) patch version from $(VERSION)..."
-	$(AT)$(BUMPVERSION) bump --verbose patch
-	$(AT)echo "✅ Patch version update complete!"
+bumpversion-patch:
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
 
-bumpversion-minor: ## Version bumping tool with Git tagging support.
-	$(AT)echo "Running 🔖 Updating $(PROJECT_NAME) minor version from $(VERSION)..."
-	$(AT)$(BUMPVERSION) bump --verbose minor
-	$(AT)echo "✅ Minor version update complete!"
+bumpversion-minor:
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
 
-bumpversion-major: ## Version bumping tool with Git tagging support.
-	$(AT)echo "Running 🔖 Updating $(PROJECT_NAME) major version from $(VERSION)..."
-	$(AT)$(BUMPVERSION) bump --verbose major
-	$(AT)echo "✅ Major version update complete!"
+bumpversion-major:
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
 
-git-tag: ## Distributed version control system for tracking changes in source code.
-	$(AT)echo "Running 🔖 Creating Git tag for $(RELEASE)..."
-	$(AT)$(GIT) tag -a $(RELEASE) -m 'Release $(RELEASE)'
-	$(AT)echo "✅ Git tag created!"
+git-tag:
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
 
     # --------------------------------------------------
 # Compatibility targets (existing CI, hooks and project commands)
@@ -592,18 +586,34 @@ test: test-run
 .PHONY: readme
 readme: nutrimatic-readme
 .PHONY: bump-version-patch
-bump-version-patch: bumpversion-patch
+bump-version-patch:
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
 .PHONY: changelog
 changelog: git-cliff-full git-cliff-unreleased
 	$(AT)$(GIT) add "$(CHANGELOG_FILE)" "$(CHANGELOG_RELEASE_FILE)"
 .PHONY: git-release release
 git-release:
-	$(AT)$(MAKE) git-tag
-	$(AT)$(MAKE) git-push
-	$(AT)$(MAKE) github-release
-release:
-	$(AT)$(MAKE) git-release
-	$(AT)$(MAKE) bump-version-patch
+	$(AT)echo "Use reviewed release preparation; direct release mutations are disabled."
+	$(AT)false
+# Version planning is read-only. Publishing is separately authorized.
+.PHONY: release-plan package-source release-prepare
+release-plan:
+	$(AT)python3 scripts/release_plan.py --baseline "$$RELEASE_BASELINE" \
+		--published-version "$$PUBLISHED_VERSION" --current-version "$(VERSION)"
+
+release-prepare:
+	$(AT)test -n "$$RELEASE_OUTPUT"
+	$(AT)$(PYTHON) scripts/release_prepare.py --baseline "$$RELEASE_BASELINE" \
+		--published-version "$$PUBLISHED_VERSION" --current-version "$(VERSION)" \
+		--output "$$RELEASE_OUTPUT"
+
+package-source:
+	$(AT)test -n "$$RELEASE_OUTPUT"
+	$(AT)python3 scripts/release_plan.py --current-version "$(VERSION)" \
+		--package-dir "$$RELEASE_OUTPUT"
+
+release: release-plan
 # Keep setup and checks sequential even when make is invoked with -j.
 all: python-install
 	$(AT)$(MAKE) lint-check
