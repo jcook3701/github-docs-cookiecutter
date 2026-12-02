@@ -147,6 +147,63 @@ def test_bake_with_defaults(cookies: Cookies) -> None:
     _assert_no_jinja_suffixes(project_path)
 
 
+def test_quality_tooling_not_generated_by_default(cookies: Cookies) -> None:
+    """Existing generated workflows and dependencies are unchanged by default."""
+    project = _bake(cookies)
+    assert not (project / "package.json").exists()
+    assert not (project / ".github/site-quality-routes.json").exists()
+    assert not (project / ".github/workflows/site-quality.yml").exists()
+    assert not (project / "scripts/pages-release").exists()
+    assert (project / ".github/workflows/pages.yml").is_file()
+
+
+@pytest.mark.parametrize(
+    "theme,site_type,expected_paths",
+    (
+        (JUST_THE_DOCS, "documentation", ["/"]),
+        (AGENCY, "company", ["/", "/services/", "/portfolio/featured-project/"]),
+    ),
+)
+def test_quality_tooling_is_optional_and_read_only(
+    cookies: Cookies, theme: str, site_type: str, expected_paths: list[str]
+) -> None:
+    """Copy the locked read-only resource pack without rendering its code."""
+    project = _bake(
+        cookies,
+        theme=theme,
+        site_type=site_type,
+        website_quality_checks="enabled",
+    )
+    assert (project / ".github/workflows/pages.yml").is_file()
+    workflow_path = project / ".github/workflows/site-quality.yml"
+    workflow = _load_yaml(workflow_path)
+    assert workflow["on"] == {"workflow_dispatch": None}
+    assert workflow["permissions"] == {"contents": "read"}
+    text = workflow_path.read_text()
+    assert "secrets." not in text
+    assert "deploy-pages" not in text
+    assert "wrangler" not in text
+    assert "persist-credentials: false" in text
+    config = _load_yaml(project / "_config.yml")
+    assert {"scripts", "package.json", "package-lock.json", "node_modules"}.issubset(
+        config["exclude"]
+    )
+    routes = json.loads((project / ".github/site-quality-routes.json").read_text())
+    assert [route["path"] for route in routes["routes"]] == expected_paths
+    package = json.loads((project / "package.json").read_text())
+    lock = json.loads((project / "package-lock.json").read_text())
+    assert package["devDependencies"] == lock["packages"][""]["devDependencies"]
+    assert "wrangler" not in package["devDependencies"]
+    assert "node_modules/wrangler" not in lock["packages"]
+    assert (project / "scripts/pages-release/verify-local-site.mjs").is_file()
+    assert not (project / "node_modules").exists()
+    assert "node_modules/" in (project / ".gitignore").read_text()
+    assert "node_modules" in (project / ".dockerignore").read_text()
+    for name in ("GPL-3.0.txt", "AGPL-3.0.md"):
+        assert (project / "scripts/pages-release/licenses" / name).is_file()
+    _assert_no_jinja_suffixes(project)
+
+
 @pytest.mark.parametrize(
     "theme", (JUST_THE_DOCS, JUST_THE_DOCS_LEGACY, JUST_THE_DOCS_ALIAS)
 )
