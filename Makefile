@@ -15,6 +15,10 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+TOOLCHAIN ?= native
+ifeq ($(TOOLCHAIN),container)
+include docker/toolchain.mk
+else
 # --------------------------------------------------
 # ⚙️ Environment Settings
 # --------------------------------------------------
@@ -130,15 +134,26 @@ DEV_DOCS := .[docs]
 # 🐍 Python Commands (venv, activate, pip)
 # --------------------------------------------------
 PYTHON_CMD := python3.11
+ifeq ($(TOOLCHAIN_CONTAINER),1)
+VENV_DIR := /opt/venv
+CI := 1
+RUBY_INSTALL_OVERRIDE := RUBY_INSTALL="bundle check"
+else
 VENV_DIR := $(PROJECT_ROOT)/.venv
+endif
 ACTIVATE := source $(VENV_DIR)/bin/activate
 PYTHON := $(ACTIVATE) && $(PYTHON_CMD)
 # --------------------------------------------------
 # 💎 Ruby Settings
 # --------------------------------------------------
 RUBY_VERSION := 3.3.0
+ifeq ($(TOOLCHAIN_CONTAINER),1)
+GEMFILE := /opt/jekyll/Gemfile
+BUNDLE_PATH := /opt/bundle
+else
 GEMFILE := $(PROJECT_ROOT)/Gemfile
 BUNDLE_PATH := $(PROJECT_ROOT)/vendor/bundle
+endif
 # --------------------------------------------------
 # 💎 Ruby Commands (bundler)
 # --------------------------------------------------
@@ -217,7 +232,10 @@ BUMPVERSION := $(ACTIVATE) && bump-my-version
 # Finds files of a given extension or "*" (all files) under a directory,
 # skipping VENV_DIR and template markers like {{ }}.
 define get_files_by_extension
-	find $(1) -name "$(2)" \
+	find "$(1)" \
+		-type d \( -name ".git" -o -name ".venv" -o -name ".venv.backup.*" \
+		-o -name "node_modules" -o -name "_site" \) -prune -o \
+		-type f -name "$(2)" \
 		! -path "$(VENV_DIR)/*" \
 		! -path "$(RENDERED_VENV_DIR)/*" \
 		! -path "*{{*" \
@@ -306,7 +324,7 @@ nutrimatic-readme: ## Automated documentation assistant for Jinja and Jekyll tem
 
 jekyll-build: ## A Ruby-based static site generator for project documentation.
 	$(AT)echo "Running 🚀 Building Jekyll site in $(DOCS_DIR)..."
-	$(AT)$(JEKYLL) all
+	$(AT)$(JEKYLL) all $(RUBY_INSTALL_OVERRIDE)
 	$(AT)echo "✅ Jekyll build complete!"
 
 jekyll-serve: ## A Ruby-based static site generator for project documentation.
@@ -641,7 +659,7 @@ pre-release:
 # 📚 Documentation (Jekyll + nutrimatic)
 # --------------------------------------------------
 ruby-install:
-	$(AT)$(MAKE) -C "$(JEKYLL_DIR)" ruby-install
+	$(AT)$(MAKE) -C "$(JEKYLL_DIR)" ruby-install $(RUBY_INSTALL_OVERRIDE)
 jekyll: jekyll-build
 run-docs: jekyll-serve
 .PHONY: build-docs
@@ -661,7 +679,9 @@ clean-build:
 	$(AT)echo "🧹 Cleaning build artifacts..."
 	$(AT)rm -rf build dist *.egg-info
 	$(AT)for dir in "$(SRC_DIR)" "$(TEST_DIR)"; do if [ -d "$$dir" ]; then find "$$dir" -name "__pycache__" -type d -exec rm -rf {} +; fi; done
+ifneq ($(TOOLCHAIN_CONTAINER),1)
 	$(AT)-[ -d "$(VENV_DIR)" ] && rm -r $(VENV_DIR)
+endif
 	$(AT)echo "🧹 Cleaned build artifacts."
 
 clean: clean-docs clean-build
@@ -705,3 +725,5 @@ help: ## Show this help message.
 	$(AT)printf "\n\033[1mOptions:\033[0m\n"
 	$(AT)printf "  \033[36m%-30s\033[0m %s\n" "V=1" "Enable verbose output (show all commands)"
 	$(AT)printf "  \033[36m%-30s\033[0m %s\n" "make -s" "Run completely silently (suppress output)"
+
+endif # TOOLCHAIN

@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+services:
+  toolchain:
+    build:
+      context: "."
+      dockerfile: "docker/toolchain.Dockerfile"
+    init: true
+    user: "${LOCAL_UID:?Run scripts/toolchain.sh}:${LOCAL_GID:?Run scripts/toolchain.sh}"
+    working_dir: "${TOOLCHAIN_ROOT:?Run scripts/toolchain.sh}"
+    read_only: true
+    cap_drop:
+      - "ALL"
+    security_opt:
+      - "no-new-privileges:true"
+    tmpfs:
+      - "/tmp:exec,mode=1777"
+    volumes:
+      - type: "bind"
+        source: "."
+        target: "${TOOLCHAIN_ROOT:?Run scripts/toolchain.sh}"
+    environment:
+      HOME: "/tmp/toolchain-home"
+      PRE_COMMIT_HOME: "${TOOLCHAIN_ROOT}/.git/container-toolchain-cache"
+      TOOLCHAIN: "native"
+      TOOLCHAIN_CONTAINER: "1"
+      CI: "1"
+      BUNDLE_FROZEN: "true"
+      GIT_TERMINAL_PROMPT: "0"
+    command: ["make", "test"]

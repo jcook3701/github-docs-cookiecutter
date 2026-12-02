@@ -19,6 +19,8 @@
 extends: default
 ignore:
   - .venv
+  - .venv.backup.*
+  - .git
   - changelogs
   - '{{ cookiecutter.project_slug }}'
 
