@@ -74,6 +74,19 @@ release and `mermaid.path` to its site-relative entry point in
 newer. Do not configure a CDN fallback. Verify that diagrams actually
 render and that the browser makes no third-party requests before release.
 {% endif %}
+{% if cookiecutter.website_quality_checks | default("disabled") == "enabled" %}
+## Website quality verification
+
+The optional **Verify generated website quality** workflow checks a fresh
+production build, internal links and selected automated accessibility states.
+It is manually dispatched, has read-only repository permissions, and never
+deploys to GitHub Pages or Cloudflare. Commit a reviewed `Gemfile.lock` first.
+The workflow installs the locked browser tools and retains evidence for seven
+days. Review `.github/site-quality-routes.json` to expand the selected routes;
+automated accessibility checks do not constitute full certification.
+The bundled verification utilities retain their individual SPDX licenses.
+
+{% endif %}
 ## Local development
 
 With Docker and the Compose plugin installed, run from the directory

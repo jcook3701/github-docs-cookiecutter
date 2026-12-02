@@ -43,6 +43,7 @@
   "copyright": "Copyright (c) {{ cookiecutter.__year_range }}, {{ cookiecutter.author }}",
   "description": "Cookiecutter documentation for future project Github Wiki Pages.",
   "ga_tracking": "",
+  "website_quality_checks": ["disabled", "enabled"],
   "github_org": null,
   "github_username": "jcook3701",
   "github_io": "https://{{ cookiecutter.github_org or cookiecutter.github_username }}.github.io/{{ cookiecutter.project_slug }}",

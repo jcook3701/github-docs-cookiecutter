@@ -1,0 +1,13 @@
+{
+  "name": "static-site-quality-tooling",
+  "private": true,
+  "type": "module",
+  "license": "(GPL-3.0-or-later AND AGPL-3.0-or-later)",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1"
+  }
+}
