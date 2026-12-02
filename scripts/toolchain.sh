@@ -31,6 +31,31 @@ if [[ -n "${GIT_INDEX_FILE:-}" ]]; then
     environment+=(-e "GIT_INDEX_FILE=$index")
 fi
 
+# Serialize commands for this checkout, not the whole Docker daemon.
+if [[ -L "$root/.git/container-toolchain.lock" ]]; then
+    echo "Refusing a symlinked toolchain lock." >&2
+    exit 1
+fi
+exec 9>"$root/.git/container-toolchain.lock"
+flock -x 9
+
+cleanup_network() {
+    local status=$? info id name owner logical active extra
+    trap - EXIT
+    if info=$(docker network inspect "${project}_default" --format \
+        '{{.Id}} {{.Name}} {{index .Labels "com.docker.compose.project"}} {{index .Labels "com.docker.compose.network"}} {{len .Containers}}' 2>/dev/null); then
+        read -r id name owner logical active extra <<< "$info"
+        if [[ "$id" =~ ^[a-f0-9]{64}$ && "$name" == "${project}_default" &&
+              "$owner" == "$project" && "$logical" == default &&
+              "$active" == 0 && -z "$extra" ]]; then
+            if ! docker network rm "$id" >/dev/null; then
+                echo "Toolchain network was not removed; it may still be in use." >&2
+            fi
+        fi
+    fi
+    exit "$status"
+}
+
 case "${1:-}" in
     build)
         [[ "$#" == 1 ]]
@@ -39,7 +64,8 @@ case "${1:-}" in
     run)
         shift
         [[ "$#" -gt 0 ]]
-        exec "${compose[@]}" run --rm --build -T --no-deps "${environment[@]}" toolchain "$@"
+        trap cleanup_network EXIT
+        "${compose[@]}" run --rm --build -T --no-deps "${environment[@]}" toolchain "$@"
         ;;
     hook)
         shift
@@ -48,7 +74,8 @@ case "${1:-}" in
             *) echo "Unsupported hook type." >&2; exit 1 ;;
         esac
         shift
-        exec "${compose[@]}" run --rm --build -T --no-deps "${environment[@]}" toolchain \
+        trap cleanup_network EXIT
+        "${compose[@]}" run --rm --build -T --no-deps "${environment[@]}" toolchain \
             pre-commit hook-impl --config .pre-commit-config.yaml \
             --hook-type "$hook" --hook-dir "$root/.git/hooks" -- "$@"
         ;;

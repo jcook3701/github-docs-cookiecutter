@@ -1,7 +1,7 @@
 # Container development toolchain
 
 The root Compose service is separate from the Jekyll website preview.
-Use Docker Engine, Docker Compose v2, Git and Make on the host.
+Use Docker Engine, Docker Compose v2, Git, Make and flock (util-linux) on the host.
 No host Python, Ruby or project virtual environment is required for the
 container targets. This first release is opt-in while the real container
 acceptance checks run.
@@ -64,3 +64,9 @@ excluded from source discovery; existing backups are not deleted.
 The wrapper ignores implicit Compose dotenv loading.
 Public package and hook downloads require network access.
 The existing native targets remain available with TOOLCHAIN=native.
+
+Commands are serialized per checkout using a Git-directory lock. After a
+run or hook finishes, the wrapper removes only its exact idle Compose
+default network, verified by name, Compose labels and network ID. Active
+and unrelated networks are left alone; cleanup errors preserve the command
+exit status. A forcibly killed wrapper may leave an idle network behind.

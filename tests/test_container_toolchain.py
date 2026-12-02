@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import json
 import os
 import shutil
@@ -47,6 +49,16 @@ def checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     docker.write_text(
         f"#!{sys.executable}\n"
         "import json, os, sys\n"
+        "if sys.argv[1:3] == ['network', 'inspect']:\n"
+        "    with open(os.environ['DOCKER_TEST_LOG'] + '.network', 'a') as stream:\n"
+        "        stream.write(json.dumps(sys.argv[1:]) + '\\n')\n"
+        "    info = os.environ.get('DOCKER_TEST_NETWORK', '')\n"
+        "    if info: print(info)\n"
+        "    sys.exit(0 if info else 1)\n"
+        "if sys.argv[1:3] == ['network', 'rm']:\n"
+        "    with open(os.environ['DOCKER_TEST_LOG'] + '.network', 'a') as stream:\n"
+        "        stream.write(json.dumps(sys.argv[1:]) + '\\n')\n"
+        "    sys.exit(int(os.environ.get('DOCKER_TEST_REMOVE_EXIT', '0')))\n"
         "with open(os.environ['DOCKER_TEST_LOG'], 'a') as stream:\n"
         "    stream.write(json.dumps({'args': sys.argv[1:], "
         "'uid': os.environ['LOCAL_UID'], 'gid': os.environ['LOCAL_GID'], "
@@ -260,3 +272,72 @@ def test_container_discovery_excludes_host_caches(checkout: Path) -> None:
         str(checkout / "pyproject.toml"),
         str(checkout / "rendered/pyproject.toml"),
     }
+
+
+@pytest.mark.parametrize(
+    "active,owner_matches,remove",
+    [(0, True, True), (1, True, False), (0, False, False)],
+)
+def test_network_cleanup_is_scoped(
+    checkout: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    active: int,
+    owner_matches: bool,
+    remove: bool,
+) -> None:
+
+    project = (
+        "cc-toolchain-"
+        + hashlib.sha256(str(checkout.resolve()).encode()).hexdigest()[:12]
+    )
+    network_id = "a" * 64
+    owner = project if owner_matches else "unrelated"
+    monkeypatch.setenv(
+        "DOCKER_TEST_NETWORK",
+        f"{network_id} {project}_default {owner} default {active}",
+    )
+    monkeypatch.setenv("DOCKER_TEST_EXIT", "17")
+    result = invoke(checkout, "scripts/toolchain.sh", "run", "false")
+    assert result.returncode == 17
+    log = checkout / ".git/engine.log.network"
+    calls = [json.loads(line) for line in log.read_text().splitlines()]
+    assert calls[0][:3] == ["network", "inspect", project + "_default"]
+    assert calls[1:] == ([["network", "rm", network_id]] if remove else [])
+
+
+def test_cleanup_failure_preserves_success(
+    checkout: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = (
+        "cc-toolchain-"
+        + hashlib.sha256(str(checkout.resolve()).encode()).hexdigest()[:12]
+    )
+    monkeypatch.setenv(
+        "DOCKER_TEST_NETWORK", f"{'b' * 64} {project}_default {project} default 0"
+    )
+    monkeypatch.setenv("DOCKER_TEST_REMOVE_EXIT", "1")
+    result = invoke(checkout, "scripts/toolchain.sh", "run", "true")
+    assert result.returncode == 0
+    assert "may still be in use" in result.stderr
+
+
+def test_wrapper_waits_for_checkout_lock(checkout: Path) -> None:
+    lock = checkout / ".git/container-toolchain.lock"
+    with lock.open("a") as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX)
+        with subprocess.Popen(
+            ["scripts/toolchain.sh", "run", "true"],
+            cwd=checkout,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        ) as process:
+            try:
+                with pytest.raises(subprocess.TimeoutExpired):
+                    process.communicate(timeout=0.25)
+                assert not (checkout / ".git/engine.log").exists()
+            finally:
+                fcntl.flock(stream, fcntl.LOCK_UN)
+                process.communicate(timeout=10)
+            assert process.returncode == 0
+    assert engine_calls(checkout)
