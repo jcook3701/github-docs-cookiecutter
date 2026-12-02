@@ -72,3 +72,7 @@ jobs:
             exit 1
           fi
           test -z "$(find . -uid 0 -print -quit)"
+          project="cc-toolchain-$(printf '%s' "$(pwd -P)" | sha256sum | cut -c1-12)"
+          test -z "$(docker network ls --filter "name=^${project}_default$" --format '{{.Name}}')"
+          scripts/toolchain.sh run true
+          test -z "$(docker network ls --filter "name=^${project}_default$" --format '{{.Name}}')"
