@@ -32,6 +32,7 @@
 - Standardize generated CLA workflow configuration
 - Update shared spelling dictionary
 - Update shared spelling dictionary
+- Reclaim idle container toolchain networks
 
 ### ⚙️  Miscellaneous
 
@@ -334,6 +335,9 @@ feat: preview accessible production websites
 - Merge pull request #91 from cookscodeinc/feat-037
 
 feat: add optional website quality verification
+- Merge pull request #92 from cookscodeinc/feat-038
+
+fix: reclaim idle container toolchain networks
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

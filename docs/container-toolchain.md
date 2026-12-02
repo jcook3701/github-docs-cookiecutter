@@ -70,3 +70,13 @@ run or hook finishes, the wrapper removes only its exact idle Compose
 default network, verified by name, Compose labels and network ID. Active
 and unrelated networks are left alone; cleanup errors preserve the command
 exit status. A forcibly killed wrapper may leave an idle network behind.
+
+The hosted toolchain acceptance job also generates root-domain and project-path
+Agency fixtures, builds a reference with the reviewed fixture Gemfile lock,
+and compares the loopback-only Compose preview to the production build. It
+checks the non-root user, read-only mounts and filesystem, dropped
+capabilities, source-file denial, and scoped container/network cleanup.
+Sitemap locations are compared independently of timestamps. CSS source maps
+normalize only the random remote-theme extraction directory, not their
+mappings or source contents. The test requires a dedicated GitHub-hosted runner
+with port 4000 available; it is not a production deployment.
