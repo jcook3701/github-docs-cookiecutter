@@ -41,9 +41,9 @@ JEKYLL_BUILD_ARGS ?=
 # 📚 Website (Jekyll)
 # --------------------------------------------------
 RUBY_INSTALL := bundle install
-JEKYLL_BUILD := bundle exec jekyll build --config $(JEKYLL_CONFIG) --trace $(JEKYLL_BUILD_ARGS)
+JEKYLL_BUILD := JEKYLL_ENV=production bundle exec jekyll build --config $(JEKYLL_CONFIG) --trace $(JEKYLL_BUILD_ARGS)
 JEKYLL_CLEAN := bundle exec jekyll clean --config $(JEKYLL_CONFIG)
-JEKYLL_SERVE := bundle exec jekyll serve --config $(JEKYLL_CONFIG) --livereload
+JEKYLL_SERVE := JEKYLL_ENV=production bundle exec ruby scripts/preview_site.rb "$(JEKYLL_CONFIG)" 127.0.0.1 4000
 # --------------------------------------------------
 .PHONY: all ruby-install jekyll jekyll-serve build run stop clean help
 # --------------------------------------------------
@@ -64,7 +64,7 @@ jekyll:
 	$(AT)echo "✅ Website build complete!"
 
 jekyll-serve:
-	$(AT)echo "🚀 Starting Jekyll development server..."
+	$(AT)echo "🚀 Starting Jekyll production-build preview..."
 	$(AT)$(JEKYLL_SERVE)
 
 build: jekyll
@@ -97,7 +97,7 @@ help:
 	$(AT)echo "Usage:"
 	$(AT)echo "  make ruby-install           Installs Gemfile packages."
 	$(AT)echo "  make build                  Build the Jekyll website"
-	$(AT)echo "  make run                    Serve Jekyll locally in Docker Compose"
+	$(AT)echo "  make run                    Serve a production build in Docker Compose"
 	$(AT)echo "  make stop                   Stop the local Docker Compose server"
 	$(AT)echo "  make jekyll-serve           Serve locally using installed Ruby"
 	$(AT)echo "  make clean                  Clean Jekyll build artifacts"

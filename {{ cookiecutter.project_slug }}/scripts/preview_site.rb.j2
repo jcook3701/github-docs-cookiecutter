@@ -1,0 +1,47 @@
+{% import "vars/main.j2" as cfg with context %}
+# SPDX-FileCopyrightText: {{ cfg.values.copyright }}
+# SPDX-License-Identifier: {{ cfg.values.license }}
+# frozen_string_literal: true
+
+require "tmpdir"
+require "jekyll"
+require "webrick"
+
+# Build once, then serve only the generated files. Never serve the source tree.
+ENV["JEKYLL_ENV"] = "production"
+config_path = ARGV.fetch(0, "_config.yml")
+host = ARGV.fetch(1, "127.0.0.1")
+port = Integer(ARGV.fetch(2, "4000"))
+WEBrick::HTTPUtils::DefaultMimeTypes.merge!(
+  "woff2" => "font/woff2", "woff" => "font/woff",
+  "js" => "application/javascript", "svg" => "image/svg+xml"
+)
+
+Dir.mktmpdir("jekyll-production-preview-") do |destination|
+  config = Jekyll.configuration(
+    "config" => config_path, "destination" => destination,
+    "disable_disk_cache" => true, "incremental" => false
+  )
+  site = Jekyll::Site.new(config)
+  base = site.config.fetch("baseurl", "").to_s.sub(%r{/+$}, "")
+  unless base.empty? || base.match?(%r{\A/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\z})
+    abort "Unsupported preview baseurl"
+  end
+
+  site.process
+  abort "Missing generated index" unless File.file?(File.join(destination, "index.html"))
+
+  server = WEBrick::HTTPServer.new(
+    BindAddress: host, Port: port,
+    AccessLog: [], Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN)
+  )
+  server.mount(
+    base.empty? ? "/" : base, WEBrick::HTTPServlet::FileHandler,
+    destination, DirectoryIndex: ["index.html"], FancyIndexing: false
+  )
+  trap("INT") { server.shutdown }
+  trap("TERM") { server.shutdown }
+  STDOUT.sync = true
+  puts "Production-build preview: http://#{host}:#{server.listeners.first.addr[1]}#{base}/"
+  server.start
+end

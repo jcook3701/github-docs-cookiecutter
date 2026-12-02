@@ -1,0 +1,14 @@
+{% raw %}
+{% include nav.html %}
+{%- assign locale_text = site.data.sitetext[site.locale] | default: site.data.sitetext.en -%}
+{%- assign header = locale_text.header -%}
+<header class="masthead">
+  <div class="container">
+    <div class="intro-text">
+      {% if header.title %}<div class="intro-lead-in">{{ header.title | markdownify }}</div>{% endif %}
+      {% if header.text %}<h1 class="intro-heading text-uppercase">{{ header.text | escape }}</h1>{% endif %}
+      {% if header.button %}<a class="btn btn-primary btn-xl text-uppercase js-scroll-trigger" href="{{ header.buttonlink | escape }}">{{ header.button | escape }}</a>{% endif %}
+    </div>
+  </div>
+</header>
+{% endraw %}
