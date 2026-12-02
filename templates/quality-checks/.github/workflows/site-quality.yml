@@ -1,0 +1,68 @@
+---
+name: Verify generated website quality
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+        env:
+          BUNDLE_FROZEN: "true"
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          cache: npm
+      - name: Install locked verification dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium
+        run: npm exec --offline -- playwright install --with-deps chromium
+      - name: Test verification tooling
+        run: node --test scripts/pages-release/*.test.mjs
+      - name: Build isolated production output
+        env:
+          JEKYLL_ENV: production
+          BUNDLE_FROZEN: "true"
+          JEKYLL_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -f Gemfile.lock
+          mkdir -m 700 "$RUNNER_TEMP/site-quality"
+          destination="$RUNNER_TEMP/site-quality/site"
+          make build JEKYLL_BUILD_ARGS="--destination $destination"
+      - name: Check links and selected accessibility states
+        run: |
+          set -euo pipefail
+          ruby -ryaml -rjson -e '
+            c=YAML.safe_load_file("_config.yml", aliases: true)
+            v=JSON.parse(File.read(".github/site-quality-routes.json"))
+            puts JSON.generate({canonicalOrigin:c.fetch("url"),
+              base:c.fetch("baseurl"),visual:v})
+          ' > "$RUNNER_TEMP/site-quality/config.json"
+          node scripts/pages-release/verify-local-site.mjs \
+            "$RUNNER_TEMP/site-quality/site" \
+            "$RUNNER_TEMP/site-quality/evidence" "$GITHUB_SHA" \
+            "$RUNNER_TEMP/site-quality/config.json"
+      - name: Retain verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: site-quality-evidence
+          path: ${{ runner.temp }}/site-quality/evidence/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Cook's Code container toolchain hook
+set -eu
+root=$(git rev-parse --show-toplevel)
+case "${0##*/}" in
+    pre-commit|commit-msg) hook="${0##*/}" ;;
+    *) echo "Unsupported hook type." >&2; exit 1 ;;
+esac
+exec "$root/scripts/toolchain.sh" hook "$hook" "$@"

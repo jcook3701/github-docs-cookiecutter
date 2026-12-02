@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+---
+name: Container Development Toolchain
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  toolchain:
+    name: Container build and hook acceptance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Build the pinned toolchain
+        run: make TOOLCHAIN=container python-install
+
+      - name: Test the project without host Python
+        run: make TOOLCHAIN=container test
+
+      - name: Build documentation and generate the changelog
+        run: make TOOLCHAIN=container build-docs changelog
+
+      - name: Install and exercise the real Git hooks
+        run: |
+          make TOOLCHAIN=container pre-commit-init
+          git hook run pre-commit
+          message="$(git rev-parse --git-path COMMIT_EDITMSG)"
+          printf '%s\n' 'feat: add container toolchain' > "$message"
+          git hook run commit-msg -- "$message"
+          printf '%s\n' 'not a conventional commit' > "$message"
+          if git hook run commit-msg -- "$message" > .git/container-invalid-message.log 2>&1; then
+            echo "Invalid commit message was accepted." >&2
+            exit 1
+          fi
+          cat .git/container-invalid-message.log
+          grep -E 'Conventional Commit.*Failed' .git/container-invalid-message.log
+          printf '%s\n' 'feat: add hte toolchain' > "$message"
+          if git hook run commit-msg -- "$message" > .git/container-invalid-spelling.log 2>&1; then
+            echo "Misspelled commit message was accepted." >&2
+            exit 1
+          fi
+          cat .git/container-invalid-spelling.log
+          grep -E 'cspell.*Failed' .git/container-invalid-spelling.log
+
+      - name: Reject invalid staged source through the real hook
+        run: |
+          fixture=container-hook-invalid-fixture.yaml
+          test ! -e "$fixture"
+          printf '%s\n' 'invalid: [' > "$fixture"
+          git add -- "$fixture"
+          trap 'git restore --staged -- "$fixture"; rm -- "$fixture"' EXIT
+          if git hook run pre-commit > .git/container-invalid-hook.log 2>&1; then
+            echo "Invalid staged YAML was accepted." >&2
+            exit 1
+          fi
+          cat .git/container-invalid-hook.log
+          grep -E 'check yaml.*Failed' .git/container-invalid-hook.log
+
+      - name: Verify failure propagation and file ownership
+        run: |
+          if scripts/toolchain.sh run false; then
+            echo "The toolchain swallowed an error." >&2
+            exit 1
+          fi
+          test -z "$(find . -uid 0 -print -quit)"
+          project="cc-toolchain-$(printf '%s' "$(pwd -P)" | sha256sum | cut -c1-12)"
+          test -z "$(docker network ls --filter "name=^${project}_default$" --format '{{.Name}}')"
+          scripts/toolchain.sh run true
+          test -z "$(docker network ls --filter "name=^${project}_default$" --format '{{.Name}}')"
+
+      - name: Set up the pinned Ruby reference runtime
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.14"
+          bundler: "2.5.23"
+
+      - name: Verify generated root and project preview containers
+        run: scripts/test-generated-preview.sh

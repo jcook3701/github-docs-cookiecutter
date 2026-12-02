@@ -1,0 +1,9 @@
+{% import "vars/main.j2" as cfg with context %}
+{
+  "routes": [
+    {"path": "/", "selectors": []}{% if cfg.theme.family == "agency" and cfg.values.site_type == "company" %},
+    {"path": "/services/", "selectors": []},
+    {"path": "/portfolio/featured-project/", "selectors": []}{% endif %}
+  ],
+  "viewports": [{"width": 390, "height": 800}, {"width": 1440, "height": 1000}]
+}

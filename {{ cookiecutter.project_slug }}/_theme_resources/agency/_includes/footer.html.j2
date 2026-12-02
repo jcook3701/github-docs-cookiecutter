@@ -11,9 +11,9 @@
         <ul class="list-inline social-buttons">
           {% for link in footer.social %}
           <li class="list-inline-item">
-            {% if link.url %}
-            <a href="{{ link.url }}">
-              {% if link.icon %}<i class="{{ link.icon }}"></i>{% endif %}
+            {% if link.url and link.label %}
+            <a href="{{ link.url | escape }}" aria-label="{{ link.label | escape }}" rel="me noopener noreferrer">
+              {% if link.icon %}<i class="{{ link.icon | escape }}" aria-hidden="true"></i>{% endif %}
             </a>
             {% endif %}
           </li>

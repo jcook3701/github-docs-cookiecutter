@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, Jared W. Cook
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Build context is limited to the files required to install dependencies.
+**
+!pyproject.toml
+!README.md
+!LICENSE.md
+!hooks/
+!hooks/**
+hooks/**/__pycache__/
+hooks/**/*.pyc
+!docker/
+!docker/toolchain.Dockerfile
+!docker/toolchain-entrypoint.sh
+!docker/constraints.txt
+!docs/
+!docs/jekyll/
+!docs/jekyll/Gemfile
+!docs/jekyll/Gemfile.lock

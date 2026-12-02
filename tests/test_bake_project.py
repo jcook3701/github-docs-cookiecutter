@@ -147,6 +147,87 @@ def test_bake_with_defaults(cookies: Cookies) -> None:
     _assert_no_jinja_suffixes(project_path)
 
 
+def test_quality_tooling_not_generated_by_default(cookies: Cookies) -> None:
+    """Existing generated workflows and dependencies are unchanged by default."""
+    project = _bake(cookies)
+    assert not (project / "package.json").exists()
+    assert not (project / ".github/site-quality-routes.json").exists()
+    assert not (project / ".github/workflows/site-quality.yml").exists()
+    assert not (project / "scripts/pages-release").exists()
+    assert (project / ".github/workflows/pages.yml").is_file()
+
+
+@pytest.mark.parametrize(
+    "theme,site_type,expected_paths",
+    (
+        (JUST_THE_DOCS, "documentation", ["/"]),
+        (AGENCY, "company", ["/", "/services/", "/portfolio/featured-project/"]),
+    ),
+)
+def test_quality_tooling_is_optional_and_read_only(
+    cookies: Cookies, theme: str, site_type: str, expected_paths: list[str]
+) -> None:
+    """Copy the locked read-only resource pack without rendering its code."""
+    project = _bake(
+        cookies,
+        theme=theme,
+        site_type=site_type,
+        website_quality_checks="enabled",
+    )
+    assert (project / ".github/workflows/pages.yml").is_file()
+    workflow_path = project / ".github/workflows/site-quality.yml"
+    workflow = _load_yaml(workflow_path)
+    assert workflow["on"] == {"workflow_dispatch": None}
+    assert workflow["permissions"] == {"contents": "read"}
+    text = workflow_path.read_text()
+    assert "secrets." not in text
+    assert "deploy-pages" not in text
+    assert "wrangler" not in text
+    assert "persist-credentials: false" in text
+    config = _load_yaml(project / "_config.yml")
+    assert {"scripts", "package.json", "package-lock.json", "node_modules"}.issubset(
+        config["exclude"]
+    )
+    routes = json.loads((project / ".github/site-quality-routes.json").read_text())
+    assert [route["path"] for route in routes["routes"]] == expected_paths
+    package = json.loads((project / "package.json").read_text())
+    lock = json.loads((project / "package-lock.json").read_text())
+    assert package["devDependencies"] == lock["packages"][""]["devDependencies"]
+    assert "wrangler" not in package["devDependencies"]
+    assert "node_modules/wrangler" not in lock["packages"]
+    assert (project / "scripts/pages-release/verify-local-site.mjs").is_file()
+    assert not (project / "node_modules").exists()
+    assert "node_modules/" in (project / ".gitignore").read_text()
+    assert "node_modules" in (project / ".dockerignore").read_text()
+    for name in ("GPL-3.0.txt", "AGPL-3.0.md"):
+        assert (project / "scripts/pages-release/licenses" / name).is_file()
+    _assert_no_jinja_suffixes(project)
+
+
+@pytest.mark.parametrize(
+    "theme", (JUST_THE_DOCS, JUST_THE_DOCS_LEGACY, JUST_THE_DOCS_ALIAS)
+)
+def test_documentation_browser_dependencies_are_opt_in(
+    cookies: Cookies, theme: str
+) -> None:
+    """Do not load a shared tracking property or a Mermaid CDN by default."""
+    project_path = _bake(cookies, theme=theme)
+    config = _load_yaml(project_path / "_config.yml")
+    assert "ga_tracking" not in config
+    assert "mermaid" not in config
+    readme = (project_path / "README.md").read_text()
+    assert "Mermaid is disabled by default" in readme
+    assert "mermaid.path" in readme
+
+
+def test_explicit_site_analytics_is_preserved(cookies: Cookies) -> None:
+    """An explicit site-specific analytics choice is not silently discarded."""
+    project_path = _bake(cookies, ga_tracking="G-EXAMPLE123")
+    config = _load_yaml(project_path / "_config.yml")
+    assert config["ga_tracking"] == "G-EXAMPLE123"
+    assert "mermaid" not in config
+
+
 @pytest.mark.parametrize("pages_site_type", ("project", "user_or_organization"))
 def test_generated_container_preview(cookies: Cookies, pages_site_type: str) -> None:
     """Generate a local preview without changing native deployment targets."""
@@ -157,11 +238,25 @@ def test_generated_container_preview(cookies: Cookies, pages_site_type: str) -> 
     dockerfile = (project_path / "docker/Dockerfile").read_text()
     readme = (project_path / "README.md").read_text()
     assert compose["name"] == "jekyll-github-docs-cookiecutter"
-    assert service["ports"] == ["127.0.0.1:4000:4000", "127.0.0.1:35729:35729"]
+    assert service["ports"] == ["127.0.0.1:4000:4000"]
     assert service["user"] == "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
     assert service["read_only"] and service["volumes"][0]["read_only"]
-    assert "--livereload" in service["command"]
-    assert "/tmp/website" in service["command"]
+    assert service["environment"]["JEKYLL_ENV"] == "production"
+    assert "--livereload" not in service["command"]
+    assert service["command"][-5:] == [
+        "ruby",
+        "scripts/preview_site.rb",
+        "_config.yml",
+        "0.0.0.0",
+        "4000",
+    ]
+    preview = (project_path / "scripts/preview_site.rb").read_text()
+    assert 'ENV["JEKYLL_ENV"] = "production"' in preview
+    assert "Dir.mktmpdir" in preview
+    assert "site.process" in preview
+    assert "FancyIndexing: false" in preview
+    assert "scripts" in config["exclude"]
+    assert "Restart the preview" in readme
     assert "BUNDLE_GEMFILE=/opt/jekyll/Gemfile" in dockerfile
     assert "COPY --chmod=0644 Gemfile* ./" in dockerfile
     assert "chmod 0755 /opt/jekyll" in dockerfile
@@ -185,6 +280,15 @@ def test_generated_container_preview(cookies: Cookies, pages_site_type: str) -> 
     assert "LOCAL_UID=" in run.stdout
     assert "LOCAL_GID=" in run.stdout
     assert "docker compose down" in run.stdout
+    native = subprocess.run(
+        ["make", "-n", "jekyll-serve"],
+        cwd=project_path,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "JEKYLL_ENV=production" in native.stdout
+    assert "scripts/preview_site.rb" in native.stdout
     _assert_no_jinja_suffixes(project_path)
 
 
@@ -420,6 +524,21 @@ def test_agency_theme_materializes_required_data(cookies: Cookies) -> None:
     assert "{{ '/legal/' | relative_url }}" in footer
     assert "{{ '/assets/css/agency.css' | relative_url }}" in head
     assert "{{ '/assets/js/agency.min.js' | relative_url }}" in layout
+    nav = (project_path / "_includes/nav.html").read_text(encoding="utf-8")
+    portfolio = (project_path / "_includes/portfolio_grid.html").read_text(
+        encoding="utf-8"
+    )
+    team = (project_path / "_includes/team.html").read_text(encoding="utf-8")
+    assert 'aria-label="Primary navigation"' in nav
+    assert "Toggle navigation" not in nav
+    assert "Menu" in nav
+    assert "{{ project.url | relative_url }}" in portfolio
+    assert 'data-toggle="modal"' not in portfolio
+    assert "{{ project.title | escape }}" in portfolio
+    assert "{{ network.label | escape }}" in team
+    assert "{{ link.label | escape }}" in footer
+    assert (project_path / "assets/css/accessibility.css").is_file()
+    assert "{{ '/assets/css/accessibility.css' | relative_url }}" in head
     portfolio_items = list((project_path / "_portfolio").glob("*.md"))
     assert portfolio_items
     _load_front_matter(portfolio_items[0])

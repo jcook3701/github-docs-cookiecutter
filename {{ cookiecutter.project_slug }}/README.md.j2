@@ -58,6 +58,35 @@ No Formspree form path was configured, so the homepage shows a working email lin
 The generated `THIRD_PARTY_NOTICES.md` records the pinned Agency theme and its license.
 {% endif %}
 
+## Browser dependencies and privacy
+
+Analytics are disabled by default for newly generated standalone sites.
+Configure only a tracking property that belongs to this site, if analytics
+are needed and the applicable privacy requirements have been addressed.
+
+{% if cfg.selection_supported and cfg.theme.family == "just_the_docs" %}
+Mermaid is disabled by default. No example page requires it.
+To enable diagrams, review a supported Mermaid release and store its
+browser bundle, required modules, and license notices in the site's
+version-controlled assets. Configure `mermaid.version` to match that
+release and `mermaid.path` to its site-relative entry point in
+`_config.yml`. Use the JavaScript module entry point for Mermaid 10 or
+newer. Do not configure a CDN fallback. Verify that diagrams actually
+render and that the browser makes no third-party requests before release.
+{% endif %}
+{% if cookiecutter.website_quality_checks | default("disabled") == "enabled" %}
+## Website quality verification
+
+The optional **Verify generated website quality** workflow checks a fresh
+production build, internal links and selected automated accessibility states.
+It is manually dispatched, has read-only repository permissions, and never
+deploys to GitHub Pages or Cloudflare. Commit a reviewed `Gemfile.lock` first.
+The workflow installs the locked browser tools and retains evidence for seven
+days. Review `.github/site-quality-routes.json` to expand the selected routes;
+automated accessibility checks do not constitute full certification.
+The bundled verification utilities retain their individual SPDX licenses.
+
+{% endif %}
 ## Local development
 
 With Docker and the Compose plugin installed, run from the directory
@@ -70,12 +99,15 @@ make run
 
 Open [http://localhost:4000{{ cfg.values.baseurl }}/](http://localhost:4000{{ cfg.values.baseurl }}/).
 The preview uses Ruby 3.3 in a container, mounts the site source read-only,
-and reloads the browser when files change. No host Ruby is required.
+and serves a fresh production-mode build from a temporary directory. No host
+Ruby is required. Restart the preview after editing the source; the generated
+site is not modified while it is being served.
 The container uses your local user and group IDs to read private checkouts
 without changing file permissions.
 The first image build installs the gems; the pinned remote theme requires
 network access. Existing Gemfile.lock dependencies are preserved. For a
-new site without a lockfile, gems are resolved inside the image.
+new site without a lockfile, gems are resolved inside the image. Commit the
+reviewed Gemfile.lock before release so local and CI dependency versions match.
 
 Press Ctrl+C to stop the server, or use `make stop` to remove its container
 and network. Stop one preview before starting another on the same ports.

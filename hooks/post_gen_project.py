@@ -329,6 +329,39 @@ def rename_j2_templates(project_root: Path) -> None:
         path.rename(target)
 
 
+def _install_quality_tooling(
+    project_root: Path, source: Path, context: dict[str, object]
+) -> None:
+    """Install the optional read-only quality resource pack without collisions."""
+    selection = context.get("website_quality_checks", "disabled")
+    if selection not in ("disabled", "enabled"):
+        raise ValueError("Invalid website quality tooling selection.")
+    route_config = project_root / ".github/site-quality-routes.json"
+    if selection == "disabled":
+        _remove_generated_path(route_config)
+        return
+    if not route_config.is_file() or route_config.is_symlink():
+        raise FileNotFoundError("Missing generated quality route configuration.")
+    pack = source / "templates/quality-checks"
+    for name in (
+        "package.json",
+        "package-lock.json",
+        "scripts/pages-release",
+        ".github/workflows/site-quality.yml",
+    ):
+        target = project_root / name
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(f"Quality tooling collides with {name}")
+        item = pack / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if item.is_dir():
+            shutil.copytree(item, target)
+        elif item.is_file():
+            shutil.copy2(item, target)
+        else:
+            raise FileNotFoundError(f"Missing quality tooling resource: {name}")
+
+
 def main() -> None:
     """Run Cookiecutter post-generation initialization."""
     # Rename rendered Jinja2 files and directories before other initialization.
@@ -341,6 +374,7 @@ def main() -> None:
 
     context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
     source = Path(json.loads(r'''{{ template_source_path() | tojson }}'''))  # fmt: skip
+    _install_quality_tooling(Path.cwd(), source, context)
     sys.path.insert(0, str(source / ".cookiecutter_includes" / "hooks"))
     if not context.get("_is_sub_template"):
         from post_gen_logic.contribution import finalize_cla  # noqa: PLC0415
