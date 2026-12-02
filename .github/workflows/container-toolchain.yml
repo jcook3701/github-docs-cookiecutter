@@ -76,3 +76,12 @@ jobs:
           test -z "$(docker network ls --filter "name=^${project}_default$" --format '{{.Name}}')"
           scripts/toolchain.sh run true
           test -z "$(docker network ls --filter "name=^${project}_default$" --format '{{.Name}}')"
+
+      - name: Set up the pinned Ruby reference runtime
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3.14"
+          bundler: "2.5.23"
+
+      - name: Verify generated root and project preview containers
+        run: scripts/test-generated-preview.sh
