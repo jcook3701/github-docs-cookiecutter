@@ -1,0 +1,30 @@
+{% raw %}
+{%- assign locale_text = site.data.sitetext[site.locale] | default: site.data.sitetext.en -%}
+{%- assign portfolio = locale_text.portfolio -%}
+<section class="bg-light page-section" id="{{ portfolio.section | default: 'portfolio' }}">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12 text-center">
+        <h2 class="section-heading text-uppercase">{{ portfolio.title | escape }}</h2>
+        <p class="section-subheading text-muted">{{ portfolio.text | escape }}</p>
+      </div>
+    </div>
+    <div class="row">
+      {% for project in site.portfolio %}
+      <div class="col-md-4 col-sm-6 portfolio-item">
+        <a class="portfolio-link" href="{{ project.url | relative_url }}" aria-label="{{ project.title | escape }}">
+          <div class="portfolio-hover" aria-hidden="true">
+            <div class="portfolio-hover-content"><i class="fas fa-plus fa-3x" aria-hidden="true"></i></div>
+          </div>
+          <img class="img-fluid" src="{{ project.caption.thumbnail | default: project.image | relative_url }}" alt="{{ project.alt | default: '' | escape }}">
+        </a>
+        <div class="portfolio-caption">
+          <h3>{{ project.caption.title | default: project.title | escape }}</h3>
+          <p class="text-muted">{{ project.caption.subtitle | default: project.subtitle | escape }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endraw %}

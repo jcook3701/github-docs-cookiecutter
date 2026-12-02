@@ -17,6 +17,7 @@
 - Import shared spelling dictionary
 - Add containerized documentation preview
 - Adopt reviewed generator release preparation
+- Add container development toolchain
 
 ### 🐛 Fixed
 
@@ -322,6 +323,9 @@ fix: update shared spelling dictionary
 - Merge pull request #87 from cookscodeinc/feat-034
 
 feat: adopt reviewed generator release preparation
+- Merge pull request #89 from cookscodeinc/feat-036
+
+feat: add container development toolchain
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

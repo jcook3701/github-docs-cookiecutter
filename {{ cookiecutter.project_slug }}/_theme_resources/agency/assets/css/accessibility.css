@@ -1,0 +1,21 @@
+/* Keep text legible on dark navigation and light section backgrounds. */
+#mainNav { background-color: #212529; }
+#mainNav .navbar-brand,
+#mainNav .navbar-brand.active,
+#mainNav .navbar-brand:active,
+#mainNav .navbar-brand:focus,
+#mainNav .navbar-brand:hover,
+#mainNav .navbar-nav .nav-item .nav-link.active,
+#mainNav .navbar-nav .nav-item .nav-link:hover { color: #a9ceff; }
+#mainNav .navbar-toggler { background-color: #084298; }
+.text-muted { color: #495057 !important; }
+.page-section p.section-subheading {
+  font-size: 16px;
+  font-weight: 400;
+  font-style: italic;
+  margin-bottom: 75px;
+}
+a:focus-visible, button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}

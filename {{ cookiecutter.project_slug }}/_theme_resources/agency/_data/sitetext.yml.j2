@@ -45,6 +45,7 @@ en: &DEFAULT_EN
         social:
           - url: {{ cfg.yaml.github_profile_url }}
             icon: "fab fa-github"
+            label: "GitHub profile"
 
   contact:
     title: "Contact"
@@ -66,13 +67,16 @@ en: &DEFAULT_EN
     social:
       - url: {{ cfg.yaml.github_profile_url }}
         icon: "fab fa-github"
+        label: "GitHub profile"
 {% if cfg.values.twitter_username %}
       - url: "https://x.com/{{ cfg.values.twitter_username }}"
         icon: "fab fa-x-twitter"
+        label: "X profile"
 {% endif %}
 {% if cfg.values.linkedin_usercode %}
       - url: "https://www.linkedin.com/in/{{ cfg.values.linkedin_usercode }}/"
         icon: "fab fa-linkedin-in"
+        label: "LinkedIn profile"
 {% endif %}
 
 en-US:

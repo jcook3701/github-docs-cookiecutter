@@ -22,7 +22,6 @@ services:
       - "/tmp:exec,mode=1777"
     ports:
       - "127.0.0.1:4000:4000"
-      - "127.0.0.1:35729:35729"
     volumes:
       - type: "bind"
         source: "."
@@ -30,23 +29,13 @@ services:
         read_only: true
     environment:
       HOME: "/tmp"
-      JEKYLL_ENV: "development"
+      JEKYLL_ENV: "production"
     command:
       - "bundle"
       - "_2.5.23_"
       - "exec"
-      - "jekyll"
-      - "serve"
-      - "--config"
+      - "ruby"
+      - "scripts/preview_site.rb"
       - "_config.yml"
-      - "--host"
       - "0.0.0.0"
-      - "--port"
       - "4000"
-      - "--livereload"
-      - "--livereload-port"
-      - "35729"
-      - "--force_polling"
-      - "--disable-disk-cache"
-      - "--destination"
-      - "/tmp/website"
