@@ -35,6 +35,10 @@
 - Update shared spelling dictionary
 - Reclaim idle container toolchain networks
 
+### 🚜 Refactoring
+
+- Share website screenshot capture
+
 ### 🧪 Tests
 
 - Verify generated website previews in containers
@@ -349,6 +353,9 @@ test: verify generated website previews in containers
 - Merge pull request #95 from cookscodeinc/feat-040
 
 feat: Add private website screenshot capture
+- Merge pull request #97 from cookscodeinc/feat-041
+
+refactor: Share website screenshot capture
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

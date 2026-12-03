@@ -530,6 +530,16 @@ def test_agency_theme_materializes_required_data(cookies: Cookies) -> None:
     assert (project_path / "_data/sitetext.yml").is_file()
     assert (project_path / "_data/style.yml").is_file()
     assert (project_path / "THIRD_PARTY_NOTICES.md").is_file()
+    for filename in ("font-awesome.txt", "font-awesome-ofl-1.1.txt"):
+        resource = (
+            Path(__file__).resolve().parents[1]
+            / "{{ cookiecutter.project_slug }}/_theme_resources/agency/licenses"
+            / filename
+        )
+        assert (
+            project_path / "licenses" / filename
+        ).read_bytes() == resource.read_bytes()
+        assert f"/licenses/{filename}" in (project_path / "legal.md").read_text()
     assert (project_path / "legal.md").is_file()
     contact = (project_path / "_includes/contact.html").read_text(encoding="utf-8")
     footer = (project_path / "_includes/footer.html").read_text(encoding="utf-8")
