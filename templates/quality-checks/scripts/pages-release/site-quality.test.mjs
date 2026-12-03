@@ -13,7 +13,7 @@ async function fixture(t,body){
  await mkdir(path.join(root,"docs"));
  await writeFile(path.join(root,"docs/index.html"),'<!doctype html><html lang="en"><title>Docs</title><main><h1 id="start">Docs</h1></main></html>');
  await writeFile(path.join(root,"index.html"),'<!doctype html><html lang="en"><title>Home</title><main><h1>Home</h1>'+body+'</main></html>');
- const browser=await chromium.launch();t.after(()=>browser.close());
+ const browser=await chromium.launch({chromiumSandbox:true});t.after(()=>browser.close());
  return {root,canonicalOrigin:origin,browser};
 }
 test("internal relative, absolute and anchored routes resolve without external requests",async t=>{

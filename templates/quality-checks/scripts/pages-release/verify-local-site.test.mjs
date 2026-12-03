@@ -5,6 +5,7 @@ import {mkdtemp,mkdir,writeFile,readFile,rm,realpath} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {verifyLocalSite} from "./verify-local-site.mjs";
+import {verifyCapture} from "./private-capture.mjs";
 
 const commit="a".repeat(40);
 async function fixture(t){
@@ -19,6 +20,18 @@ test("real browser verification creates sealed artifact evidence",async t=>{
   const result=await verifyLocalSite(args);
   assert.equal(result.scans,1);
   assert.equal(JSON.parse(await readFile(path.join(args.evidence,"verified.json"))).tree,result.tree);
+});
+test("sandboxed browser captures complete project-base viewport and full-page PNGs",async t=>{
+  const args=await fixture(t);
+  args.config.base="/project";
+  const directory=path.join(path.dirname(args.root),"screenshots");
+  const sourceTree="b".repeat(40);
+  const result=await verifyLocalSite({...args,captureOptions:{
+    privateRepository:true,directory,sourceTree,
+  }});
+  const images=await verifyCapture({directory,visual:args.config.visual,
+    commit,sourceTree,artifactTree:result.tree});
+  assert.equal(images.images.length,2);
 });
 test("build files are refused before invoking the browser",async t=>{
   const args=await fixture(t);

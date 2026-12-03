@@ -79,12 +79,12 @@ export async function inspectLinks({root,canonicalOrigin,base="",browser}) {
   }
   return {pages:html.length,checked,externalOrigins:[...external].sort(),errors};
 }
-export async function inspectAccessibility({root,base="",visual,browser}) {
+export async function inspectAccessibility({root,base="",visual,browser,capture}) {
   validateConfig(visual);
   const server=await serveFixture(root,base),results=[];
   try{
     for(const route of visual.routes)for(const viewport of visual.viewports){
-      const context=await browser.newContext({viewport,serviceWorkers:"block"});
+      const context=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:"reduce",serviceWorkers:"block"});
       try{
         await context.route("**/*",r=>{
           const u=new URL(r.request().url());
@@ -96,17 +96,18 @@ export async function inspectAccessibility({root,base="",visual,browser}) {
         await page.evaluate(()=>document.fonts.ready);
         const report=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
         results.push({route:route.path,viewport,violations:report.violations.map(v=>({id:v.id,impact:v.impact,description:v.description,targets:v.nodes.map(n=>n.target)})),incomplete:report.incomplete.map(v=>v.id)});
+        if(capture&&report.violations.length===0)await capture.capture(page,route,viewport);
       }finally{await context.close();}
     }
   }finally{await server.close();}
   return results;
 }
-export async function qualityGate({root,canonicalOrigin,base="",visual,report}) {
-  const browser=await chromium.launch();
+export async function qualityGate({root,canonicalOrigin,base="",visual,report,capture}) {
+  const browser=await chromium.launch({chromiumSandbox:true});
   let result;
   try{
     const links=await inspectLinks({root,canonicalOrigin,base,browser});
-    const accessibility=await inspectAccessibility({root,base,visual,browser});
+    const accessibility=await inspectAccessibility({root,base,visual,browser,capture});
     result={links,accessibility};
     await writeFile(report,JSON.stringify(result,null,2)+"\n",{flag:"wx"});
     assert.equal(links.errors.length,0,"Internal link check failed");
