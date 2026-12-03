@@ -190,6 +190,8 @@ def test_quality_tooling_is_optional_and_read_only(
     }
     assert workflow["jobs"]["verify"]["runs-on"] == "ubuntu-22.04"
     assert (project / "scripts/pages-release/private-capture.mjs").is_file()
+    assert (project / "scripts/pages-release/capture-image.mjs").is_file()
+    assert (project / "scripts/pages-release/capture-image.test.mjs").is_file()
     assert "retention-days: 1" in workflow_path.read_text()
     assert workflow["permissions"] == {"contents": "read"}
     text = workflow_path.read_text()

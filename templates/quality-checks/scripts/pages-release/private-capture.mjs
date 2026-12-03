@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {lstat,mkdir,readdir,readFile,realpath,writeFile} from "node:fs/promises";
 import path from "node:path";
-import {crc32} from "node:zlib";
 import {pathToFileURL} from "node:url";
 import {validateConfig} from "./visual-parity.mjs";
+import {capturePng,inspectPng,maxImage} from "./capture-image.mjs";
+export {inspectPng} from "./capture-image.mjs";
 
-const maxImage=8*1024*1024, maxTotal=64*1024*1024, maxHeight=16000;
-const signature=Buffer.from([137,80,78,71,13,10,26,10]);
+const maxTotal=64*1024*1024;
 const digest=bytes=>createHash("sha256").update(bytes).digest("hex");
 
 export function captureScope(env){
@@ -24,34 +24,6 @@ export function expectedImages(visual){
       route:route.path,viewport,mode,
     }))));
 }
-export function inspectPng(bytes,image){
-  assert.ok(Buffer.isBuffer(bytes)&&bytes.length>=45&&bytes.length<=maxImage,"PNG size");
-  assert.ok(bytes.subarray(0,8).equals(signature),"PNG signature");
-  assert.equal(bytes.readUInt32BE(8),13,"PNG header length");
-  assert.equal(bytes.toString("ascii",12,16),"IHDR");
-  const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);
-  assert.equal(width,image.viewport.width,"PNG width");
-  assert.ok(height>=image.viewport.height&&height<=maxHeight,"PNG height");
-  if(image.mode==="viewport")assert.equal(height,image.viewport.height,"PNG viewport height");
-  let offset=8,hasData=false,ended=false;
-  while(offset<bytes.length){
-    assert.ok(offset+12<=bytes.length,"PNG chunk framing");
-    const size=bytes.readUInt32BE(offset),end=offset+12+size;
-    assert.ok(end<=bytes.length,"PNG chunk length");
-    const type=bytes.toString("ascii",offset+4,offset+8);
-    assert.match(type,/^[A-Za-z]{4}$/);
-    assert.equal(crc32(bytes.subarray(offset+4,end-4)),bytes.readUInt32BE(end-4),"PNG CRC");
-    if(type==="IHDR")assert.equal(offset,8,"Duplicate PNG header");
-    if(type==="IDAT")hasData=true;
-    if(type==="IEND"){
-      assert.ok(size===0&&end===bytes.length&&hasData,"PNG end");
-      ended=true;
-    }
-    offset=end;
-  }
-  assert.ok(ended,"Missing PNG end");
-  return {width,height,bytes:bytes.length,sha256:digest(bytes)};
-}
 export async function createCapture({directory,visual,commit,sourceTree,artifactTree}){
   assert.match(commit,/^[a-f0-9]{40}$/);
   assert.match(sourceTree,/^[a-f0-9]{40}$/);
@@ -65,11 +37,8 @@ export async function createCapture({directory,visual,commit,sourceTree,artifact
     async capture(page,route,viewport){
       const matched=expected.filter(i=>i.route===route.path&&i.viewport.width===viewport.width&&i.viewport.height===viewport.height);
       assert.equal(matched.length,2);
-      const height=await page.evaluate(()=>document.documentElement.scrollHeight);
-      assert.ok(height<=maxHeight,"Full page exceeds capture height bound");
       for(const i of matched){
-        const png=await page.screenshot({fullPage:i.mode==="full",animations:"disabled",caret:"hide",scale:"css",timeout:10000});
-        const info=inspectPng(png,i);
+        const {png,info}=await capturePng(page,i);
         total+=info.bytes;assert.ok(total<=maxTotal,"Capture byte budget exceeded");
         await writeFile(path.join(directory,i.name),png,{flag:"wx",mode:0o600});
         images.push({...i,...info});
