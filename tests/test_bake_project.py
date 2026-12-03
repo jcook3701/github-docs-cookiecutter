@@ -540,6 +540,17 @@ def test_agency_theme_materializes_required_data(cookies: Cookies) -> None:
             project_path / "licenses" / filename
         ).read_bytes() == resource.read_bytes()
         assert f"/licenses/{filename}" in (project_path / "legal.md").read_text()
+    assert (
+        hashlib.sha256(
+            (project_path / "assets/js/jquery.min.js").read_bytes()
+        ).hexdigest()
+        == "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a"
+    )
+    assert (
+        hashlib.sha256((project_path / "licenses/jquery.txt").read_bytes()).hexdigest()
+        == "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d"
+    )
+    assert "/licenses/jquery.txt" in (project_path / "legal.md").read_text()
     assert (project_path / "legal.md").is_file()
     contact = (project_path / "_includes/contact.html").read_text(encoding="utf-8")
     footer = (project_path / "_includes/footer.html").read_text(encoding="utf-8")

@@ -34,6 +34,7 @@
 - Update shared spelling dictionary
 - Update shared spelling dictionary
 - Reclaim idle container toolchain networks
+- Preserve Agency font license notices
 
 ### 🚜 Refactoring
 
@@ -356,6 +357,9 @@ feat: Add private website screenshot capture
 - Merge pull request #97 from cookscodeinc/feat-041
 
 refactor: Share website screenshot capture
+- Merge pull request #99 from cookscodeinc/feat-042
+
+fix: Preserve Agency font license notices
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

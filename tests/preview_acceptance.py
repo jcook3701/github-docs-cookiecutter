@@ -138,6 +138,21 @@ def verify_font_notices(files: dict[str, Path]) -> None:
                 raise ValueError(f"Missing or altered reviewed font notice: {route}")
 
 
+def verify_agency_jquery(files: dict[str, Path]) -> None:
+    """Require the exact reviewed Agency jQuery asset and its license."""
+    if "/assets/js/agency.min.js" not in files:
+        return
+    for route, digest in {
+        "/assets/js/jquery.min.js": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a",
+        "/licenses/jquery.txt": "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d",
+    }.items():
+        if (
+            route not in files
+            or hashlib.sha256(files[route].read_bytes()).hexdigest() != digest
+        ):
+            raise ValueError(f"Missing or altered reviewed jQuery asset: {route}")
+
+
 def verify(root: Path, base: str, port: int) -> dict[str, object]:
     if base and not re.fullmatch(r"/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", base):
         raise ValueError("Invalid project base")
@@ -145,6 +160,7 @@ def verify(root: Path, base: str, port: int) -> dict[str, object]:
         raise ValueError("Invalid port")
     files = inventory(root)
     verify_font_notices(files)
+    verify_agency_jquery(files)
     checked = []
     normalized = []
     for route, file in files.items():

@@ -12,6 +12,7 @@ from preview_acceptance import (
     normalize_source_map,
     sitemap_locations,
     verify,
+    verify_agency_jquery,
 )
 
 
@@ -86,3 +87,33 @@ def test_agency_preview_requires_reviewed_font_notices(tmp_path: Path) -> None:
     font.write_bytes(b"synthetic font marker")
     with pytest.raises(ValueError, match="Missing or altered reviewed font notice"):
         verify(tmp_path, "", 4000)
+
+
+@pytest.mark.parametrize(
+    "missing", ["asset", "license", "changed-asset", "changed-license"]
+)
+def test_agency_jquery_reviewed_inventory(tmp_path: Path, missing: str) -> None:
+    pack = (
+        Path(__file__).resolve().parents[1]
+        / "{{ cookiecutter.project_slug }}/_theme_resources/agency"
+    )
+    asset = tmp_path / "jquery.min.js"
+    license_file = tmp_path / "jquery.txt"
+    asset.write_bytes((pack / "assets/js/jquery.min.js").read_bytes())
+    license_file.write_bytes((pack / "licenses/jquery.txt").read_bytes())
+    files = {
+        "/assets/js/agency.min.js": tmp_path / "agency.min.js",
+        "/assets/js/jquery.min.js": asset,
+        "/licenses/jquery.txt": license_file,
+    }
+    verify_agency_jquery(files)
+    if missing == "asset":
+        del files["/assets/js/jquery.min.js"]
+    elif missing == "license":
+        del files["/licenses/jquery.txt"]
+    elif missing == "changed-asset":
+        asset.write_bytes(b"old or unreviewed JavaScript")
+    else:
+        license_file.write_bytes(b"unreviewed license")
+    with pytest.raises(ValueError, match="Missing or altered reviewed jQuery asset"):
+        verify_agency_jquery(files)
