@@ -25,3 +25,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+## Font Awesome Free 5.10.2
+
+The pinned Agency theme includes Font Awesome Free 5.10.2. The publisher's
+notice identifies its code, fonts, and icon licenses. The original notice
+and the full SIL Open Font License 1.1 with the font's original copyright
+statement are retained in `licenses/font-awesome.txt` and
+`licenses/font-awesome-ofl-1.1.txt`. The fonts are not relicensed under
+this project's software license.
+
+Provenance: the publisher's 5.10.2 npm package LICENSE.txt and the
+[official OFL 1.1 text](https://openfontlicense.org/open-font-license-official-text/).
+Recheck these notices and asset versions when changing the pinned theme.
