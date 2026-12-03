@@ -1,6 +1,10 @@
 {% import "vars/main.j2" as cfg with context %}
 {% from "macros/front-matter.j2" import page with context %}
+{% if cfg.values.contribution_model | upper == "CLA" %}
 {{ page("CLA Privacy Policy", "Learn how contributor agreement data is handled.", cfg.theme.page_layout, nav_order=2, parent="Developer Resources") }}
+{% else %}
+{{ page("Contribution Privacy", "Learn how commit sign-off data is handled.", cfg.theme.page_layout, nav_order=2, parent="Developer Resources") }}
+{% endif %}
 {% if cfg.values.contribution_model | upper == "CLA" %}
 ## Contributor signature privacy
 

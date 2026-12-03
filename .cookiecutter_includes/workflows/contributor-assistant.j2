@@ -19,7 +19,7 @@
 #}
 
 
-{% macro create() %}
+{% macro create_cla() %}
 {% import '.cookiecutter_includes/license/__init__.j2' as license_macros with context %}
 {{- license_macros.license_header.create(
   cookiecutter.license,
@@ -157,3 +157,106 @@ jobs:
           lock-pullrequest-aftermerge: true
           use-dco-flag: {{ "true" if model == "DCO" else "false" }}
 {% endmacro %}
+
+{% macro create_dco() %}
+{% import '.cookiecutter_includes/license/__init__.j2' as license_macros with context %}
+{{- license_macros.license_header.create(
+  cookiecutter.license,
+  cookiecutter.copyright,
+  cookiecutter.project_slug,
+  file_name='dco.yml',
+  comment_style='hash') -}}
+---
+name: DCO
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+# Inspect API metadata only. Never check out or execute pull request code.
+permissions:
+  pull-requests: read
+  contents: read
+
+jobs:
+  DCO:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify commit sign-offs
+        env:
+          GH_TOKEN: {% raw %}${{ secrets.GITHUB_TOKEN }}{% endraw +%}
+          PR_NUMBER: {% raw %}${{ github.event.pull_request.number }}{% endraw +%}
+          EXPECTED_HEAD: {% raw %}${{ github.event.pull_request.head.sha }}{% endraw +%}
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          import os
+          import re
+          import subprocess
+
+          def api(endpoint):
+              return json.loads(subprocess.check_output(
+                  ["gh", "api", "--method", "GET", endpoint],
+                  text=True,
+              ))
+
+          def main():
+              number = os.environ["PR_NUMBER"]
+              head = os.environ["EXPECTED_HEAD"]
+              if not re.fullmatch(r"[1-9][0-9]*", number):
+                  raise SystemExit("Invalid pull request number.")
+              if not re.fullmatch(r"[0-9a-f]{40}", head):
+                  raise SystemExit("Invalid pull request head.")
+              endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{number}"
+              before = api(endpoint)
+              count = before["commits"]
+              if before["head"]["sha"] != head:
+                  raise SystemExit("Pull request head changed; rerun the check.")
+              if type(count) is not int or not 1 <= count <= 250:
+                  raise SystemExit("DCO check requires 1 to 250 commits; split larger pull requests.")
+
+              commits = []
+              for page in range(1, (count + 99) // 100 + 1):
+                  commits.extend(api(f"{endpoint}/commits?per_page=100&page={page}"))
+              shas = [entry["sha"] for entry in commits]
+              if len(shas) != count or len(set(shas)) != count or shas[-1] != head:
+                  raise SystemExit("Incomplete or inconsistent commit list.")
+
+              failed = 0
+              for entry in commits:
+                  commit = entry["commit"]
+                  author = commit.get("author") or {}
+                  name, email = author.get("name"), author.get("email")
+                  if not isinstance(name, str) or not isinstance(email, str):
+                      failed += 1
+                      continue
+                  if not name.strip() or not email.strip() or any(
+                      ch in name + email for ch in "\r\n<>"
+                  ):
+                      failed += 1
+                      continue
+                  trailers = subprocess.check_output(
+                      ["git", "interpret-trailers", "--parse"],
+                      input=commit["message"], text=True,
+                  ).splitlines()
+                  expected = f"{name} <{email}>"
+                  if not any(
+                      key.strip().casefold() == "signed-off-by" and value.strip() == expected
+                      for line in trailers
+                      for key, separator, value in [line.partition(":")]
+                      if separator
+                  ):
+                      failed += 1
+              after = api(endpoint)
+              if after["head"]["sha"] != head or after["commits"] != count:
+                  raise SystemExit("Pull request changed during verification.")
+              if failed:
+                  raise SystemExit(f"DCO: {failed} of {count} commits lack the author's sign-off.")
+              print(f"DCO: all {count} commits have the author's sign-off.")
+
+          if __name__ == "__main__":
+              main()
+          PYTHON
+{% endmacro %}
+
+{% macro create() %}{{ create_dco() if cookiecutter.contribution_model | upper == "DCO" else create_cla() }}{% endmacro %}

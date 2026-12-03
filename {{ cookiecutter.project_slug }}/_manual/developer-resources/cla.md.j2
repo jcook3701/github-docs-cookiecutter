@@ -1,6 +1,10 @@
 {% import "vars/main.j2" as cfg with context %}
 {% from "macros/front-matter.j2" import page with context %}
+{% if cfg.values.contribution_model | upper == "CLA" %}
 {{ page("Contributor License Agreement (CLA)", "Review the contributor license terms.", cfg.theme.page_layout, nav_order=1, parent="Developer Resources") }}
+{% else %}
+{{ page("Developer Certificate of Origin (DCO)", "Review the commit sign-off requirements.", cfg.theme.page_layout, nav_order=1, parent="Developer Resources") }}
+{% endif %}
 {% if cfg.values.contribution_model | upper == "CLA" %}
 ## Contributor License Agreement
 
@@ -21,5 +25,7 @@ and contact the maintainers for questions about signing authority.
 ## Developer Certificate of Origin
 
 This project uses the [Developer Certificate of Origin](https://developercertificate.org/).
-Follow the repository's contribution instructions for the required sign-off.
+Sign off each commit with your Git author identity using `git commit -s`.
+The DCO workflow verifies the author's sign-off. Maintainers must require
+the DCO check on protected branches.
 {% endif %}

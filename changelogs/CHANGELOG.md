@@ -36,6 +36,7 @@
 - Reclaim idle container toolchain networks
 - Preserve Agency font license notices
 - Harden Agency vendor and recovery tooling
+- Preserve vendor bytes during spellcheck
 
 ### 🚜 Refactoring
 
@@ -361,6 +362,9 @@ refactor: Share website screenshot capture
 - Merge pull request #99 from cookscodeinc/feat-042
 
 fix: Preserve Agency font license notices
+- Merge pull request #101 from cookscodeinc/feat-043
+
+fix: Harden Agency vendor and recovery tooling
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

@@ -31,6 +31,9 @@ MARKER = "CLA_AGREEMENT_BLOB_SHA"
 
 def finalize_cla(context: dict[str, Any], root: Path) -> None:
     """Bind new workflows to exact agreement bytes; never rewrite old policies."""
+    if context.get("contribution_model", "").upper() == "DCO":
+        finalize_dco(context, root)
+        return
     if context.get("contribution_model", "").upper() != "CLA":
         return
     workflow = root / ".github/workflows/cla.yml"
@@ -95,3 +98,36 @@ def finalize_cla(context: dict[str, Any], root: Path) -> None:
         workflow.write_text(rendered, encoding="utf-8")
     else:
         seed(root, ".github/workflows/cla.yml", rendered)
+
+
+def finalize_dco(context: dict[str, Any], root: Path) -> None:
+    """Seed a read-only per-commit DCO check for opt-in generated projects."""
+    workflow = root / ".github/workflows/dco.yml"
+    if not workflow.resolve().is_relative_to(root.resolve()) or workflow.is_symlink():
+        raise ValueError("DCO workflow escapes the generated project or is a symlink.")
+    if not workflow.exists():
+        env = Environment(
+            loader=FileSystemLoader(str(SOURCE)),
+            undefined=StrictUndefined,
+            extensions=[
+                "jinja2.ext.do",
+                "jinja2.ext.loopcontrols",
+                "jinja2_time.TimeExtension",
+            ],
+            **context.get("_jinja2_env_vars", {}),
+        )
+        env.globals["cookiecutter"] = context
+        rendered = env.from_string(
+            "{% import '.cookiecutter_includes/workflows/contributor-assistant.j2' "
+            "as dco with context %}{{ dco.create() }}"
+        ).render()
+        seed(root, ".github/workflows/dco.yml", rendered)
+    seed(
+        root,
+        "CONTRIBUTING.md",
+        "# Contributing\n\n"
+        "Read the [Developer Certificate of Origin](https://developercertificate.org/). "
+        "Sign off every commit using your Git author identity with "
+        "`git commit -s`. The DCO check verifies each commit's sign-off. "
+        "Maintainers must require the DCO check on protected branches.\n",
+    )

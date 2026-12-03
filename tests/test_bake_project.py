@@ -708,6 +708,21 @@ def test_dco_standalone(cookies: Cookies) -> None:
     root = _bake(cookies, _is_sub_template=False, contribution_model="DCO")
     assert not (root / "cla").exists()
     assert not (root / ".github/workflows/cla.yml").exists()
+    dco = yaml.safe_load((root / ".github/workflows/dco.yml").read_text())
+    assert dco["permissions"] == {"pull-requests": "read", "contents": "read"}
+    assert list(dco["jobs"]) == ["DCO"]
+    assert "git commit -s" in (root / "_manual/developer-resources/cla.md").read_text()
+    assert (
+        "Developer Certificate of Origin (DCO)"
+        in (root / "_manual/developer-resources/cla.md").read_text()
+    )
+    assert (
+        "Contribution Privacy"
+        in (root / "_manual/developer-resources/cla-privacy-policy.md").read_text()
+    )
+    embedded = _bake(cookies, contribution_model="DCO", _is_sub_template=True)
+    assert not (embedded / ".github/workflows/dco.yml").exists()
+    assert not (embedded / ".github/workflows/cla.yml").exists()
     assert (
         "Developer Certificate of Origin"
         in (root / "_manual/developer-resources/cla.md").read_text()
