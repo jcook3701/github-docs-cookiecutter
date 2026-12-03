@@ -124,12 +124,27 @@ def verify_sitemap(root: Path, base: str, port: int) -> int:
     return 0
 
 
+def verify_font_notices(files: dict[str, Path]) -> None:
+    # Agency's pinned font pack requires the reviewed publisher notices.
+    if any(route.startswith("/assets/css/webfonts/fa-") for route in files):
+        for route, digest in {
+            "/licenses/font-awesome.txt": "e779748dfe75e84f974df3c7bc07f842011a100159158b0f1f49b2f2a5a515cb",
+            "/licenses/font-awesome-ofl-1.1.txt": "270bed5ba74ad44015fbe4e6fa63078de2d3d01e4d33e686ac49983d059e2aae",
+        }.items():
+            if (
+                route not in files
+                or hashlib.sha256(files[route].read_bytes()).hexdigest() != digest
+            ):
+                raise ValueError(f"Missing or altered reviewed font notice: {route}")
+
+
 def verify(root: Path, base: str, port: int) -> dict[str, object]:
     if base and not re.fullmatch(r"/[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*", base):
         raise ValueError("Invalid project base")
     if not 1 <= port <= 65535:
         raise ValueError("Invalid port")
     files = inventory(root)
+    verify_font_notices(files)
     checked = []
     normalized = []
     for route, file in files.items():

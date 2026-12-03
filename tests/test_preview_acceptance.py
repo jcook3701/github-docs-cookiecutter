@@ -77,3 +77,12 @@ def test_verifier_rejects_changed_bytes_and_source_access(
     monkeypatch.setattr("preview_acceptance.fetch", exposed)
     with pytest.raises(ValueError, match="Unexpected source access"):
         verify(tmp_path, "", 4000)
+
+
+def test_agency_preview_requires_reviewed_font_notices(tmp_path: Path) -> None:
+    (tmp_path / "index.html").write_text("fixture")
+    font = tmp_path / "assets/css/webfonts/fa-solid-900.woff2"
+    font.parent.mkdir(parents=True)
+    font.write_bytes(b"synthetic font marker")
+    with pytest.raises(ValueError, match="Missing or altered reviewed font notice"):
+        verify(tmp_path, "", 4000)
