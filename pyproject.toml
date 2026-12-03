@@ -154,6 +154,8 @@ replace = 'version: "{new_version}"'
 [tool.codespell]
 # files/patterns to ignore
 skip = [
+  # Preserve the reviewed upstream minified JavaScript byte-for-byte.
+  "*/_theme_resources/agency/assets/js/jquery.min.js",
   "*/changelogs/*",
   "./changelogs/*",
   "cspell.json",

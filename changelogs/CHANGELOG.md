@@ -35,6 +35,7 @@
 - Update shared spelling dictionary
 - Reclaim idle container toolchain networks
 - Preserve Agency font license notices
+- Harden Agency vendor and recovery tooling
 
 ### 🚜 Refactoring
 
