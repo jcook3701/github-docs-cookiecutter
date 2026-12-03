@@ -34,6 +34,10 @@
 - Update shared spelling dictionary
 - Reclaim idle container toolchain networks
 
+### 🧪 Tests
+
+- Verify generated website previews in containers
+
 ### ⚙️  Miscellaneous
 
 - Feat 03 (#17)
@@ -338,6 +342,9 @@ feat: add optional website quality verification
 - Merge pull request #92 from cookscodeinc/feat-038
 
 fix: reclaim idle container toolchain networks
+- Merge pull request #93 from cookscodeinc/feat-039
+
+test: verify generated website previews in containers
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed

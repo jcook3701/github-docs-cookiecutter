@@ -177,7 +177,20 @@ def test_quality_tooling_is_optional_and_read_only(
     assert (project / ".github/workflows/pages.yml").is_file()
     workflow_path = project / ".github/workflows/site-quality.yml"
     workflow = _load_yaml(workflow_path)
-    assert workflow["on"] == {"workflow_dispatch": None}
+    assert workflow["on"] == {
+        "workflow_dispatch": {
+            "inputs": {
+                "capture_screenshots": {
+                    "description": "Retain private local-preview screenshots for one day",
+                    "type": "boolean",
+                    "default": False,
+                }
+            }
+        }
+    }
+    assert workflow["jobs"]["verify"]["runs-on"] == "ubuntu-22.04"
+    assert (project / "scripts/pages-release/private-capture.mjs").is_file()
+    assert "retention-days: 1" in workflow_path.read_text()
     assert workflow["permissions"] == {"contents": "read"}
     text = workflow_path.read_text()
     assert "secrets." not in text

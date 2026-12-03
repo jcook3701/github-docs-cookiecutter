@@ -85,3 +85,31 @@ jobs:
 
       - name: Verify generated root and project preview containers
         run: scripts/test-generated-preview.sh
+
+  website-quality:
+    name: Generated website quality toolkit acceptance
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: templates/quality-checks
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24.22.3"
+          cache: npm
+          cache-dependency-path: templates/quality-checks/package-lock.json
+      - name: Install locked verification dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        timeout-minutes: 12
+        run: npm exec --offline -- playwright install --with-deps chromium
+      - name: Verify sandboxed browser toolkit and private capture
+        run: |
+          test "$(id -u)" != 0
+          node --test scripts/pages-release/*.test.mjs

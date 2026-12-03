@@ -140,7 +140,7 @@ export async function compareSites({ local, remote, config, output, fixtureMode 
   else assert.equal(remote.origin, deploymentOrigin(remote.origin, remote.project, remote.productionHost));
   for (const target of [local, remote]) assert.ok(target.base === "" || (routePath(target.base + "/") && !target.base.endsWith("/")));
   await mkdir(output, { recursive: false, mode: 0o700 });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({chromiumSandbox:true});
   const evidence = [];
   try {
     const comparatorPage = await browser.newPage();

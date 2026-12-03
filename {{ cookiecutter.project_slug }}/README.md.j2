@@ -82,7 +82,24 @@ production build, internal links and selected automated accessibility states.
 It is manually dispatched, has read-only repository permissions, and never
 deploys to GitHub Pages or Cloudflare. Commit a reviewed `Gemfile.lock` first.
 The workflow installs the locked browser tools and retains evidence for seven
-days. Review `.github/site-quality-routes.json` to expand the selected routes;
+days. Chromium must launch with its sandbox enabled on the hosted runner.
+For a private repository, the optional manual capture_screenshots input
+also captures viewport and full-page images for each configured route
+and viewport, from the isolated local build only. Images are retained
+separately for one day after successful verification, with a manifest
+of source commit, source tree, sealed artifact digest and image hashes.
+Capture is disabled by default and rejected for public repositories.
+Verify a downloaded capture against its reviewed route configuration,
+source commit and tree, and sealed artifact digest from the verification
+evidence (not values trusted solely from the capture itself):
+
+```sh
+node scripts/pages-release/private-capture.mjs DIRECTORY \
+    .github/site-quality-routes.json COMMIT SOURCE_TREE ARTIFACT_TREE
+```
+Do not commit images or include them in deployed output. This is visual
+inspection evidence, not an automatic pixel baseline approval.
+Review `.github/site-quality-routes.json` to expand the selected routes;
 automated accessibility checks do not constitute full certification.
 The bundled verification utilities retain their individual SPDX licenses.
 
