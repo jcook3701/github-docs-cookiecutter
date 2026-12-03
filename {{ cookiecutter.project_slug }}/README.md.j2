@@ -99,6 +99,12 @@ node scripts/pages-release/private-capture.mjs DIRECTORY \
 ```
 Do not commit images or include them in deployed output. This is visual
 inspection evidence, not an automatic pixel baseline approval.
+Custom browser suites can use the same `scripts/pages-release/capture-image.mjs`
+primitive while retaining their own route coverage and artifact manifest.
+It captures CSS-pixel PNGs with a bounded page height, screenshot timeout,
+image size and integrity checks. Keep this helper and its tests synchronized
+with the originating template; retain its license and do not replace
+site-specific acceptance gates.
 Review `.github/site-quality-routes.json` to expand the selected routes;
 automated accessibility checks do not constitute full certification.
 The bundled verification utilities retain their individual SPDX licenses.

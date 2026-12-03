@@ -20,6 +20,7 @@
 - Add container development toolchain
 - Preview accessible production websites
 - Add optional website quality verification
+- Add private website screenshot capture
 
 ### 🐛 Fixed
 
@@ -345,6 +346,9 @@ fix: reclaim idle container toolchain networks
 - Merge pull request #93 from cookscodeinc/feat-039
 
 test: verify generated website previews in containers
+- Merge pull request #95 from cookscodeinc/feat-040
+
+feat: Add private website screenshot capture
 ## [0.1.0] - 2025-12-05
 
 ### 🐛 Fixed
