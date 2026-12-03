@@ -1,0 +1,42 @@
+---
+name: Request verified Pages recovery
+
+"on":
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: static-pages-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.CLOUDFLARE_BASELINE_RECOVERY_ENABLED == 'true'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    environment: pages-recovery-verify
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out reviewed main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: "24.22.3"
+
+      - name: Test the credential-free request client
+        run: node --test scripts/pages-recovery/request-phases.test.mjs
+
+      - name: Request fixed read-only recovery phases
+        env:
+          CLOUDFLARE_BASELINE_RECOVERY_ENABLED: ${{ vars.CLOUDFLARE_BASELINE_RECOVERY_ENABLED }}
+          CLOUDFLARE_RECOVERY_CONTROLLER_ORIGIN: ${{ vars.CLOUDFLARE_RECOVERY_CONTROLLER_ORIGIN }}
+        run: node scripts/pages-recovery/request-phases.mjs

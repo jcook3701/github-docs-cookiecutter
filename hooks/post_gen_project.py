@@ -362,6 +362,40 @@ def _install_quality_tooling(
             raise FileNotFoundError(f"Missing quality tooling resource: {name}")
 
 
+def _install_recovery_client(
+    project_root: Path, source: Path, context: dict[str, object]
+) -> None:
+    """Install only the optional independent-controller request client."""
+    selection = context.get("cloudflare_recovery", "disabled")
+    if selection == "disabled":
+        return
+    if selection != "enabled":
+        raise ValueError("Invalid Cloudflare recovery selection.")
+    domain = context.get("custom_domain")
+    if not isinstance(domain, str) or not domain.strip():
+        raise ValueError("Cloudflare recovery requires a reviewed custom domain.")
+    pack = source / "templates/pages-recovery"
+    names = (
+        "scripts/pages-recovery",
+        ".github/workflows/cloudflare-recovery-verify.yml",
+    )
+    for name in names:
+        target = project_root / name
+        item = pack / name
+        if target.exists() or target.is_symlink():
+            raise FileExistsError(f"Recovery client collides with {name}")
+        if item.is_symlink() or not (item.is_dir() or item.is_file()):
+            raise FileNotFoundError(f"Missing recovery client resource: {name}")
+    for name in names:
+        target = project_root / name
+        item = pack / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if item.is_dir():
+            shutil.copytree(item, target)
+        else:
+            shutil.copy2(item, target)
+
+
 def main() -> None:
     """Run Cookiecutter post-generation initialization."""
     # Rename rendered Jinja2 files and directories before other initialization.
@@ -375,6 +409,7 @@ def main() -> None:
     context = json.loads(json.loads(r'''{{ cookiecutter | jsonify | tojson }}'''))  # fmt: skip
     source = Path(json.loads(r'''{{ template_source_path() | tojson }}'''))  # fmt: skip
     _install_quality_tooling(Path.cwd(), source, context)
+    _install_recovery_client(Path.cwd(), source, context)
     sys.path.insert(0, str(source / ".cookiecutter_includes" / "hooks"))
     if not context.get("_is_sub_template"):
         from post_gen_logic.contribution import finalize_cla  # noqa: PLC0415

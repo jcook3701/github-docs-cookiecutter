@@ -38,3 +38,13 @@ this project's software license.
 Provenance: the publisher's 5.10.2 npm package LICENSE.txt and the
 [official OFL 1.1 text](https://openfontlicense.org/open-font-license-official-text/).
 Recheck these notices and asset versions when changing the pinned theme.
+
+## jQuery 3.7.1
+
+The local jQuery 3.7.1 asset replaces the pinned remote theme's inherited
+3.4.1 file. The JavaScript and MIT license match the reviewed npm package
+byte-for-byte. The local asset preserves Bootstrap 4 compatibility;
+Bootstrap 4.3.1 explicitly rejects jQuery 4.x. Recheck the theme's runtime
+compatibility, license notices and reviewed asset digests before upgrading.
+
+Provenance: https://www.npmjs.com/package/jquery/v/3.7.1.

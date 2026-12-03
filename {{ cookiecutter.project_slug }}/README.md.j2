@@ -110,6 +110,29 @@ automated accessibility checks do not constitute full certification.
 The bundled verification utilities retain their individual SPDX licenses.
 
 {% endif %}
+{% if cookiecutter.cloudflare_recovery | default("disabled") == "enabled" %}
+## Optional Cloudflare recovery verification
+
+The manually dispatched recovery workflow is disabled unless the repository
+variable `CLOUDFLARE_BASELINE_RECOVERY_ENABLED` is explicitly `true`.
+It requires a separately administered HTTPS recovery controller with
+a reviewed origin in `CLOUDFLARE_RECOVERY_CONTROLLER_ORIGIN` and a
+`pages-recovery-verify` environment. Configure the controller's independent
+trust policy, exact repository and workflow identity, issuer keys and
+durable authorization state before enabling it. Its audience is the exact
+controller origin followed by `/recovery`.
+
+This client only requests six fixed recovery phases and reports their
+digests. It neither deploys nor rolls back a site, transfers recovery
+artifacts, stores provider credentials, or accepts arbitrary controller
+actions. A failed or uncertain request is never retried automatically.
+Inspect the independent controller state before attempting recovery again.
+The controller, initial baseline enrollment and hosted acceptance are
+separately reviewed requirements. Existing GitHub Pages and optional
+read-only quality checks are unchanged. The bundled recovery client retains
+its AGPL-3.0-or-later license, irrespective of the generated site license.
+
+{% endif %}
 ## Local development
 
 With Docker and the Compose plugin installed, run from the directory
