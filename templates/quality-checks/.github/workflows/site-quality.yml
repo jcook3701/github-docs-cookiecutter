@@ -3,15 +3,25 @@ name: Verify generated website quality
 
 "on":
   workflow_dispatch:
+    inputs:
+      capture_screenshots:
+        description: "Retain private local-preview screenshots for one day"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
+      - name: Require private capture scope
+        if: inputs.capture_screenshots == true
+        env:
+          PRIVATE_REPOSITORY: "${{ github.event.repository.private }}"
+        run: test "$PRIVATE_REPOSITORY" = true
       - name: Check out site
         uses: actions/checkout@v7
         with:
@@ -31,6 +41,7 @@ jobs:
       - name: Install locked verification dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium
+        timeout-minutes: 12
         run: npm exec --offline -- playwright install --with-deps chromium
       - name: Test verification tooling
         run: node --test scripts/pages-release/*.test.mjs
@@ -46,6 +57,9 @@ jobs:
           destination="$RUNNER_TEMP/site-quality/site"
           make build JEKYLL_BUILD_ARGS="--destination $destination"
       - name: Check links and selected accessibility states
+        env:
+          SITE_CAPTURE_SCREENSHOTS: "${{ inputs.capture_screenshots }}"
+          SITE_PRIVATE_REPOSITORY: "${{ github.event.repository.private }}"
         run: |
           set -euo pipefail
           ruby -ryaml -rjson -e '
@@ -54,6 +68,8 @@ jobs:
             puts JSON.generate({canonicalOrigin:c.fetch("url"),
               base:c.fetch("baseurl"),visual:v})
           ' > "$RUNNER_TEMP/site-quality/config.json"
+          export SITE_SOURCE_TREE="$(git rev-parse 'HEAD^{tree}')"
+          export SITE_CAPTURE_DIRECTORY="$RUNNER_TEMP/site-quality/screenshots"
           node scripts/pages-release/verify-local-site.mjs \
             "$RUNNER_TEMP/site-quality/site" \
             "$RUNNER_TEMP/site-quality/evidence" "$GITHUB_SHA" \
@@ -66,3 +82,13 @@ jobs:
           path: ${{ runner.temp }}/site-quality/evidence/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Retain private screenshots
+        if: success() && inputs.capture_screenshots == true && github.event.repository.private == true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: site-screenshots-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/site-quality/screenshots/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          include-hidden-files: false
