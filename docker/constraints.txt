@@ -117,7 +117,7 @@ ruff==0.17.6
 setuptools==84.2.1
 shellingham==1.5.4
 smmap==5.0.3
-snowballstemmer==3.1.1
+snowballstemmer==3.2.1
 sortedcontainers==2.4.0
 sphinx==9.0.4
 sphinx-autodoc-typehints==3.6.1
